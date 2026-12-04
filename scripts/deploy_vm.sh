@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-command deployment of PlaceIQ on a fresh Ubuntu 22.04/24.04 server.
 #
-#   curl -fsSL https://raw.githubusercontent.com/svm-codes-fs/Placement-management-system/main/scripts/deploy_vm.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/svm-codes-fs/PlaceIQ/main/scripts/deploy_vm.sh | sudo bash
 #   curl -fsSL .../deploy_vm.sh | sudo bash -s -- placeiq.example.com     # with your own domain
 #
 # Installs Docker and Caddy, clones the repo to /opt/placeiq, generates secrets
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 DOMAIN="${1:-}"
-REPO="https://github.com/svm-codes-fs/Placement-management-system.git"
+REPO="https://github.com/svm-codes-fs/PlaceIQ.git"
 DIR=/opt/placeiq
 
 if [ "$(id -u)" -ne 0 ]; then echo "Please run with sudo."; exit 1; fi

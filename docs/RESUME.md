@@ -6,7 +6,7 @@ scripts in `benchmarks/`. Keep the numbers you can defend in an interview.
 ## Resume entry
 
 **PlaceIQ — AI-Powered Campus Placement Platform** | React, Flask, PostgreSQL + pgvector, Celery, Redis, Docker, Claude API
-[github.com/svm-codes-fs/Placement-management-system](https://github.com/svm-codes-fs/Placement-management-system)
+[github.com/svm-codes-fs/PlaceIQ](https://github.com/svm-codes-fs/PlaceIQ)
 
 - Built a multi-tenant recruitment platform for students, placement cells and platform admins; isolated each college's data with SQLAlchemy session hooks plus a PostgreSQL trigger, verified by tenant-isolation tests.
 - Implemented AI resume parsing with the Claude API (validated structured outputs) and semantic job matching with local embeddings in pgvector, reaching **0.95 precision@5** vs 0.89 for skill overlap alone on a labelled evaluation set.

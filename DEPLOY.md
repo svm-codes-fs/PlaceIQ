@@ -13,7 +13,7 @@ On an Ubuntu 22.04/24.04 server with 2 GB RAM (for example a DigitalOcean drople
 SSH in and run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/svm-codes-fs/Placement-management-system/main/scripts/deploy_vm.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/svm-codes-fs/PlaceIQ/main/scripts/deploy_vm.sh | sudo bash
 ```
 
 It installs Docker and Caddy, generates secrets, starts the production stack and

@@ -1,6 +1,6 @@
 # PlaceIQ — AI-powered campus placement platform
 
-[![CI](https://github.com/svm-codes-fs/Placement-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/svm-codes-fs/Placement-management-system/actions/workflows/ci.yml)
+[![CI](https://github.com/svm-codes-fs/PlaceIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/svm-codes-fs/PlaceIQ/actions/workflows/ci.yml)
 ![Coverage](https://img.shields.io/badge/coverage-89%25-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-336791)
