@@ -83,7 +83,7 @@ function PlacementDonut({ placed, total, rate }) {
           <dd className="num mt-0.5 text-lg font-semibold text-ink">{placed.toLocaleString()}</dd>
         </div>
         <div className="rounded-lg bg-slate-50 px-3 py-2.5">
-          <dt className="flex items-center gap-1.5 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-slate-300" />Not yet placed</dt>
+          <dt className="flex items-center gap-1.5 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-slate-300" />Not placed</dt>
           <dd className="num mt-0.5 text-lg font-semibold text-ink">{(total - placed).toLocaleString()}</dd>
         </div>
       </dl>

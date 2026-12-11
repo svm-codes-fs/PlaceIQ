@@ -46,13 +46,11 @@ export function StatCard({ label, value, hint, chip, icon: Icon, tone = "default
   };
   return (
     <div className="rounded-xl border border-line bg-white p-5 shadow-card">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-muted">{label}</p>
-          <p className="num mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{value}</p>
-        </div>
+      <p className="truncate text-sm font-medium text-muted" title={label}>{label}</p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="num text-2xl font-bold tracking-tight text-ink sm:text-3xl">{value}</p>
         {Icon && (
-          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", tones[tone])}>
+          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", tones[tone])}>
             <Icon className="h-5 w-5" />
           </span>
         )}
