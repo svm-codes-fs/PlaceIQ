@@ -14,7 +14,7 @@ and get ranked candidates for each drive.
 ![Job matches](docs/screenshots/04-job-matches.png)
 
 **Live demo:** [placeiq-svm.indiasouthcentral.cloudapp.azure.com](https://placeiq-svm.indiasouthcentral.cloudapp.azure.com)
-(student `aarav_tiet`, college admin `tiet_admin`, password `Q4RXXNsJtTetuiTG`).
+(student `aarav_tiet`, college admin `tiet_admin`, password `q4RXXNsJtTetuiTG`).
 The sign-in page has one-click demo buttons. It is a shared sandbox with sample data,
 so other visitors may have changed things.
 
