@@ -1,4 +1,4 @@
-from flask import jsonify, request
+from flask import current_app, jsonify, request
 from flask_jwt_extended import current_user, jwt_required, unset_jwt_cookies, verify_jwt_in_request
 from werkzeug.security import check_password_hash
 
@@ -16,6 +16,19 @@ def health():
     """Liveness and database check for load balancers and uptime monitors."""
     db.session.execute(db.text('SELECT 1'))
     return jsonify({'status': 'ok'})
+
+
+@api_bp.route('/auth/demo', methods=['GET'])
+def demo_accounts():
+    """Shared demo logins for the sign-in page, only when PUBLIC_DEMO is on."""
+    cfg = current_app.config
+    if not cfg.get('PUBLIC_DEMO'):
+        return jsonify({'enabled': False})
+    return jsonify({
+        'enabled': True,
+        'password': cfg['SEED_PASSWORD'],
+        'accounts': cfg['PUBLIC_DEMO_ACCOUNTS'],
+    })
 
 
 @api_bp.route('/auth/login', methods=['POST'])

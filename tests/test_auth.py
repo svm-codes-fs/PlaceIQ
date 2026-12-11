@@ -73,3 +73,17 @@ def test_register_validates_input(make_client):
     res = make_client().post('/api/auth/register', csrf=False, json={'college_id': 1, 'password': 'short'})
     assert res.status_code == 400
     assert len(res.get_json()['errors']) > 1
+
+
+def test_demo_logins_hidden_unless_public_demo(make_client):
+    assert make_client().get('/api/auth/demo').get_json() == {'enabled': False}
+
+
+def test_demo_logins_shown_and_work_when_public_demo(app, make_client):
+    app.config['PUBLIC_DEMO'] = True
+    data = make_client().get('/api/auth/demo').get_json()
+    assert data['enabled'] is True
+    usernames = [a['username'] for a in data['accounts']]
+    assert 'superadmin' not in usernames
+    for username in usernames:
+        assert make_client().login(username, data['password']).status_code == 200

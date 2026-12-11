@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { GraduationCap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { GraduationCap, PlayCircle } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, HOME } from "@/utils/api";
 import { Alert, Field, PrimaryButton, TextInput } from "@/components/ui/Form";
@@ -9,15 +9,20 @@ export function Login({ onLogin }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [demo, setDemo] = useState(null);
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  // On the public demo server the API shares the demo logins; elsewhere it says enabled: false.
+  useEffect(() => {
+    api.get("/auth/demo").then((d) => d.enabled && setDemo(d)).catch(() => {});
+  }, []);
+
+  const signIn = async (user, pass) => {
     setLoading(true);
     setError("");
 
     try {
-      const data = await api.post("/auth/login", { username, password });
+      const data = await api.post("/auth/login", { username: user, password: pass });
       onLogin(data.user);
       navigate(HOME[data.user.role]);
     } catch (err) {
@@ -27,11 +32,18 @@ export function Login({ onLogin }) {
     setLoading(false);
   };
 
+  const handleLogin = (e) => {
+    e.preventDefault();
+    signIn(username, password);
+  };
+
   return (
     <AuthShell>
       <div className="w-full max-w-sm">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in</h1>
         <p className="mt-1 text-sm text-muted">Use the account your placement cell gave you, or the one you registered.</p>
+
+        {demo && <DemoLogins demo={demo} disabled={loading} onPick={signIn} />}
 
         <form onSubmit={handleLogin} className="mt-8 space-y-5">
           {error && <Alert>{error}</Alert>}
@@ -69,6 +81,35 @@ export function Login({ onLogin }) {
         </p>
       </div>
     </AuthShell>
+  );
+}
+
+// Shared demo accounts, shown only when the server runs as a public demo.
+function DemoLogins({ demo, disabled, onPick }) {
+  return (
+    <div className="mt-6 rounded-lg border border-brand/30 bg-brand-soft p-4" data-testid="demo-logins">
+      <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+        <PlayCircle className="h-4 w-4 text-brand" /> Try the live demo
+      </p>
+      <p className="mt-1 text-xs text-muted">
+        Shared sample data, so other visitors may have changed things. Password for both:{" "}
+        <code className="rounded bg-white px-1 py-0.5 font-mono text-ink">{demo.password}</code>
+      </p>
+      <div className="mt-3 grid gap-2">
+        {demo.accounts.map((a) => (
+          <button
+            key={a.username}
+            type="button"
+            disabled={disabled}
+            onClick={() => onPick(a.username, demo.password)}
+            className="flex items-center justify-between rounded-md border border-line bg-white px-3 py-2 text-left text-sm hover:border-brand disabled:opacity-60"
+          >
+            <span className="font-medium text-ink">Sign in as {a.role}</span>
+            <span className="font-mono text-xs text-muted">{a.username}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

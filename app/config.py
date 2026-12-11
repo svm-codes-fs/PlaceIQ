@@ -51,6 +51,13 @@ class Config:
     SUPERADMIN_EMAIL = os.environ.get('SUPERADMIN_EMAIL', 'superadmin@placeiq.dev')
     SEED_PASSWORD = os.environ.get('SEED_PASSWORD', 'password123')
     BENCH_PASSWORD = os.environ.get('BENCH_PASSWORD', 'benchpass123')
+    # Public demo: show the shared demo logins on the sign-in page.
+    # Only the student and college-admin accounts; never the super admin.
+    PUBLIC_DEMO = _bool('PUBLIC_DEMO')
+    PUBLIC_DEMO_ACCOUNTS = [
+        {'role': 'Student', 'username': 'aarav_tiet'},
+        {'role': 'College admin', 'username': 'tiet_admin'},
+    ]
 
     # Celery / Redis
     REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')

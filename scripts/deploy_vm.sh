@@ -68,6 +68,8 @@ WEB_PORT=8080
 # Demo colleges and accounts (all use SEED_PASSWORD). Set to false for a clean install.
 SEED_DEMO=true
 SEED_PASSWORD=$DEMO_PASSWORD
+# Show the student and college-admin demo logins on the sign-in page (public demo)
+PUBLIC_DEMO=true
 # Optional: Claude for resume parsing and interview scoring
 # ANTHROPIC_API_KEY=
 EOF

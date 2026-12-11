@@ -15,7 +15,8 @@ and get ranked candidates for each drive.
 
 **Live demo:** [placeiq-svm.indiasouthcentral.cloudapp.azure.com](https://placeiq-svm.indiasouthcentral.cloudapp.azure.com)
 (student `aarav_tiet`, college admin `tiet_admin`, password `Q4RXXNsJtTetuiTG`).
-It is a shared sandbox with sample data, so other visitors may have changed things.
+The sign-in page has one-click demo buttons. It is a shared sandbox with sample data,
+so other visitors may have changed things.
 
 **Demo video:** [docs/demo.webm](docs/demo.webm) (a full walkthrough: student, college admin, super admin).
 **More screenshots:** [docs/screenshots/](docs/screenshots/).
