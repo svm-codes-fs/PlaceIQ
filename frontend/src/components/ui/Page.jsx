@@ -21,7 +21,7 @@ export function Page({ children, className }) {
 
 export function Card({ title, description, actions, children, className, bodyClassName, flush = false }) {
   return (
-    <section className={cn("rounded-lg border border-line bg-white shadow-card", className)}>
+    <section className={cn("rounded-xl border border-line bg-white shadow-card", className)}>
       {(title || actions) && (
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div className="min-w-0">
@@ -36,25 +36,31 @@ export function Card({ title, description, actions, children, className, bodyCla
   );
 }
 
-export function StatCard({ label, value, hint, icon: Icon, tone = "default" }) {
+export function StatCard({ label, value, hint, chip, icon: Icon, tone = "default" }) {
   const tones = {
     default: "bg-slate-100 text-slate-600",
     brand: "bg-brand-soft text-brand",
+    violet: "bg-violet-50 text-violet-600",
     success: "bg-success-soft text-success",
     warning: "bg-warning-soft text-warning",
   };
   return (
-    <div className="rounded-lg border border-line bg-white p-5 shadow-card">
+    <div className="rounded-xl border border-line bg-white p-5 shadow-card">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-muted">{label}</p>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-muted">{label}</p>
+          <p className="num mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{value}</p>
+        </div>
         {Icon && (
-          <span className={cn("flex h-8 w-8 items-center justify-center rounded-md", tones[tone])}>
-            <Icon className="h-4 w-4" />
+          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", tones[tone])}>
+            <Icon className="h-5 w-5" />
           </span>
         )}
       </div>
-      <p className="num mt-2 text-2xl font-semibold tracking-tight text-ink">{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      {chip && (
+        <p className={cn("mt-3 inline-flex rounded-md px-2 py-0.5 text-xs font-medium", tones[tone])}>{chip}</p>
+      )}
+      {hint && <p className="mt-2 text-xs text-muted">{hint}</p>}
     </div>
   );
 }
