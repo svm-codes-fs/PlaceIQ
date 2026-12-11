@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BarChart3, GraduationCap, MessagesSquare, PlayCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Bell, Building2, GraduationCap } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, HOME } from "@/utils/api";
 import { Alert, Field, PrimaryButton, TextInput } from "@/components/ui/Form";
@@ -39,13 +39,19 @@ export function Login({ onLogin }) {
 
   return (
     <AuthShell>
-      <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in</h1>
-        <p className="mt-1 text-sm text-muted">Use the account your placement cell gave you, or the one you registered.</p>
+      <div className="w-full max-w-[380px]">
+        <h1 className="text-[28px] font-semibold tracking-tight text-ink">Welcome back</h1>
+        <p className="mt-1.5 text-sm text-muted">Sign in with the account your placement cell gave you, or the one you registered.</p>
 
         {demo && <DemoLogins demo={demo} disabled={loading} onPick={signIn} />}
 
-        <form onSubmit={handleLogin} className="mt-8 space-y-5">
+        {demo && (
+          <div className="my-7 flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+            <span className="h-px flex-1 bg-line" />or sign in with your account<span className="h-px flex-1 bg-line" />
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className={`space-y-5 ${demo ? "" : "mt-8"}`}>
           {error && <Alert>{error}</Alert>}
 
           <Field label="Username or email">
@@ -75,7 +81,7 @@ export function Login({ onLogin }) {
           </PrimaryButton>
         </form>
 
-        <p className="mt-6 text-sm text-muted">
+        <p className="mt-6 text-center text-sm text-muted">
           New student?{" "}
           <Link to="/register" className="font-medium text-brand hover:text-brand-hover">Create an account</Link>
         </p>
@@ -84,90 +90,133 @@ export function Login({ onLogin }) {
   );
 }
 
+const DEMO_ICONS = { Student: GraduationCap, "College admin": Building2 };
+
 // Shared demo accounts, shown only when the server runs as a public demo.
 function DemoLogins({ demo, disabled, onPick }) {
   return (
-    <div className="mt-6 rounded-lg border border-brand/30 bg-brand-soft p-4" data-testid="demo-logins">
-      <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-        <PlayCircle className="h-4 w-4 text-brand" /> Try the live demo
-      </p>
-      <p className="mt-1 text-xs text-muted">
-        Shared sample data, so other visitors may have changed things. Password for both:{" "}
-        <code className="rounded bg-white px-1 py-0.5 font-mono text-ink">{demo.password}</code>
-      </p>
-      <div className="mt-3 grid gap-2">
-        {demo.accounts.map((a) => (
-          <button
-            key={a.username}
-            type="button"
-            disabled={disabled}
-            onClick={() => onPick(a.username, demo.password)}
-            className="flex items-center justify-between rounded-md border border-line bg-white px-3 py-2 text-left text-sm hover:border-brand disabled:opacity-60"
-          >
-            <span className="font-medium text-ink">Sign in as {a.role}</span>
-            <span className="font-mono text-xs text-muted">{a.username}</span>
-          </button>
-        ))}
+    <section className="mt-7" data-testid="demo-logins" aria-label="Live demo">
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted">Explore the live demo</p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {demo.accounts.map((a) => {
+          const Icon = DEMO_ICONS[a.role] || GraduationCap;
+          return (
+            <button
+              key={a.username}
+              type="button"
+              disabled={disabled}
+              onClick={() => onPick(a.username, demo.password)}
+              className="group rounded-xl border border-line bg-white p-3.5 text-left shadow-card transition-colors hover:border-brand disabled:opacity-60"
+            >
+              <span className="flex items-center justify-between">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <ArrowRight className="h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden="true" />
+              </span>
+              <span className="mt-3 block text-sm font-semibold text-ink">{a.role}</span>
+              <span className="block font-mono text-xs text-muted">{a.username}</span>
+              <span className="sr-only">Sign in as {a.role}</span>
+            </button>
+          );
+        })}
       </div>
-    </div>
+      <p className="mt-3 text-xs text-muted">
+        Shared sandbox with sample data. Password for both:{" "}
+        <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-ink">{demo.password}</code>
+      </p>
+    </section>
   );
 }
 
-const FEATURES = [
-  { icon: Sparkles, title: "Ranked job matches", text: "Drives ordered by fit, with the skills you have and the ones to build." },
-  { icon: ShieldCheck, title: "Eligibility you can see", text: "Every closed drive says exactly which rule blocks you." },
-  { icon: MessagesSquare, title: "AI mock interviews", text: "Questions written for the drive, scored on every answer." },
-  { icon: BarChart3, title: "Live placement analytics", text: "Funnels, offers and placement rate for each college." },
-];
-
-// Two-column auth layout: navy brand panel on large screens, form on white.
+// Two-column auth layout: product preview on large screens, form on the right.
 export function AuthShell({ children, wide = false }) {
   return (
     <div className="flex min-h-screen bg-white">
-      <aside className="relative hidden w-[460px] shrink-0 flex-col justify-between overflow-hidden bg-navy p-10 text-white lg:flex">
-        {/* Quiet backdrop: a dot grid and one soft brand glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #fff 1px, transparent 0)", backgroundSize: "22px 22px" }}
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand/30 blur-3xl" />
-
-        <div className="relative"><Brand /></div>
-        <div className="relative">
-          <h2 className="text-[28px] font-semibold leading-tight tracking-tight text-white">Campus placements, from drive to offer.</h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-300">
-            One platform for placement cells and students across many colleges.
+      <aside className="relative hidden w-[52%] max-w-[760px] shrink-0 flex-col justify-between border-r border-line bg-canvas p-12 lg:flex xl:p-16">
+        <Brand />
+        <div>
+          <h2 className="max-w-md text-[40px] font-semibold leading-[1.1] tracking-tight text-ink">
+            Every placement drive, in one place.
+          </h2>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-muted">
+            Eligibility checks, applications, interviews and offers, for the placement cell and every student.
           </p>
-          <ul className="mt-8 space-y-4">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/10 text-blue-200">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-medium text-white">{title}</p>
-                  <p className="text-xs leading-relaxed text-slate-400">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ProductPreview />
         </div>
-        <p className="relative text-xs text-slate-400">PlaceIQ · Campus recruitment platform</p>
+        <p className="text-xs text-muted">PlaceIQ · Built for college placement cells</p>
       </aside>
-      <main className={`flex flex-1 flex-col px-4 py-10 sm:px-8 ${wide ? "" : "justify-center"}`}>
-        <div className="mb-10 lg:hidden"><Brand dark /></div>
+      <main className={`flex flex-1 flex-col px-5 py-10 sm:px-10 ${wide ? "" : "justify-center"}`}>
+        <div className="mb-10 lg:hidden"><Brand /></div>
         <div className="flex flex-1 items-start justify-center lg:items-center">{children}</div>
       </main>
     </div>
   );
 }
 
-function Brand({ dark = false }) {
+// Stacked fragments of the real interface (illustrative sample data)
+function ProductPreview() {
+  const R = 22, C = 2 * Math.PI * R;
+  return (
+    <div className="relative mt-12 h-[300px] max-w-[520px]" aria-hidden="true">
+      {/* Job match */}
+      <div className="absolute left-0 top-0 w-[360px] rounded-xl border border-line bg-white p-4 shadow-pop">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-sm font-semibold text-brand">M</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-ink">Microsoft</p>
+            <p className="text-xs text-muted">Software Engineer · ₹44 LPA</p>
+          </div>
+          <div className="text-right">
+            <p className="num text-sm font-semibold text-ink">76%</p>
+            <p className="text-[10px] text-muted">match</p>
+          </div>
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full w-[76%] rounded-full bg-green-600" />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {["Data Structures", "System Design", "C++"].map((s) => (
+            <span key={s} className="rounded-md bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700">{s}</span>
+          ))}
+          <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">Azure · to build</span>
+        </div>
+      </div>
+
+      {/* Placement rate */}
+      <div className="absolute right-0 top-24 flex w-[210px] items-center gap-3 rounded-xl border border-line bg-white p-4 shadow-pop">
+        <svg viewBox="0 0 56 56" className="h-14 w-14 shrink-0 -rotate-90">
+          <circle cx="28" cy="28" r={R} fill="none" className="stroke-chart-track" strokeWidth="6" />
+          <circle cx="28" cy="28" r={R} fill="none" stroke="#16A34A" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${0.62 * C} ${C}`} />
+        </svg>
+        <div>
+          <p className="num text-xl font-semibold text-ink">62%</p>
+          <p className="text-xs text-muted">placed this season</p>
+        </div>
+      </div>
+
+      {/* Drive alert */}
+      <div className="absolute bottom-0 left-12 flex w-[330px] items-start gap-3 rounded-xl border border-line bg-white p-4 shadow-pop">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-ink">
+          <Bell className="h-4 w-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink">Amazon drive opens 29 Dec</p>
+          <p className="text-xs text-muted">SDE-1 · CGPA 7.5 and above · CSE, ECE</p>
+          <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-600" /> You're eligible
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand text-white"><GraduationCap className="h-4 w-4" /></span>
-      <span className={`text-base font-semibold ${dark ? "text-ink" : "text-white"}`}>PlaceIQ</span>
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white"><GraduationCap className="h-4 w-4" /></span>
+      <span className="text-base font-semibold text-ink">PlaceIQ</span>
     </div>
   );
 }
