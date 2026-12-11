@@ -115,7 +115,7 @@ function WelcomeBanner({ student, done, total }) {
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm text-slate-300">Welcome back,</p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight sm:text-3xl">{student.name}</h1>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{student.name}</h1>
           <p className="mt-1 text-sm text-slate-300">{student.branch} · CGPA {student.cgpa}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link to="/student/matches" className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-navy hover:bg-slate-100">
