@@ -111,7 +111,8 @@ function WelcomeBanner({ student, done, total }) {
   return (
     <section className="relative overflow-hidden rounded-2xl bg-navy px-6 py-6 text-white shadow-card sm:px-8">
       <div className="pointer-events-none absolute inset-0 opacity-[0.15] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden="true" />
-      <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-brand/40 blur-3xl" aria-hidden="true" />
+      {/* Soft glow drawn with a gradient, not a blur filter (blur filters break painting on phones) */}
+      <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.45)_0%,rgba(37,99,235,0)_70%)]" aria-hidden="true" />
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm text-slate-300">Welcome back,</p>

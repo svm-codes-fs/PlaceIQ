@@ -16,7 +16,8 @@ export function AppLayout({ user, onLogout }) {
 
   return (
     <NotificationsProvider user={user}>
-      <div className="flex h-screen overflow-hidden bg-canvas">
+      {/* Phones scroll the page itself; desktop keeps the sidebar fixed and scrolls the main area */}
+      <div className="flex min-h-screen bg-canvas lg:h-screen lg:overflow-hidden">
         {/* Desktop sidebar */}
         <div className="hidden lg:flex lg:shrink-0">
           <Sidebar user={user} onLogout={onLogout} />
@@ -41,7 +42,7 @@ export function AppLayout({ user, onLogout }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Navbar user={user} onMenu={() => setDrawerOpen(true)} />
-          <main className="flex-1 overflow-y-auto">
+          <main className="flex-1 lg:overflow-y-auto">
             <Outlet />
           </main>
         </div>
