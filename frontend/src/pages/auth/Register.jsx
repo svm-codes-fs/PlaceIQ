@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { AtSign, BookOpen, Building2, GraduationCap, Hash, KeyRound, Phone, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "@/utils/api";
-import { Alert, Field, PrimaryButton, Select, TextInput, errorMessage } from "@/components/ui/Form";
+import { Alert, errorMessage } from "@/components/ui/Form";
+import { FloatingInput, FloatingSelect, PasswordStrength, Shake, SubmitButton } from "@/components/auth/AuthFields";
 import { AuthShell } from "./Login";
 
 const BRANCHES = ["CSE", "ECE", "ME", "CE", "EE", "CHE"];
@@ -11,11 +14,19 @@ const EMPTY = {
   roll_no: "", phone: "", branch: "CSE", cgpa: "", backlogs: "0",
 };
 
+// Pause on the success state so the check animation is seen before the dashboard opens
+const SUCCESS_PAUSE_MS = 650;
+
+// Fields slide in one after another
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
+const item = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
+
 export function Register({ onLogin }) {
   const [colleges, setColleges] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [failures, setFailures] = useState(0);
+  const [state, setState] = useState("idle"); // idle | loading | success
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -26,57 +37,75 @@ export function Register({ onLogin }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    setSaving(true);
+    setState("loading");
     setError(null);
     try {
       const data = await api.post("/auth/register", { ...form, college_id: Number(form.college_id) });
-      onLogin(data.user);
-      navigate("/student");
+      setState("success");
+      setTimeout(() => {
+        onLogin(data.user);
+        navigate("/student");
+      }, SUCCESS_PAUSE_MS);
     } catch (err) {
       setError(errorMessage(err));
+      setFailures((n) => n + 1);
+      setState("idle");
     }
-    setSaving(false);
   };
 
   return (
     <AuthShell wide>
       <div className="w-full max-w-2xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Create your student account</h1>
-        <p className="mt-1 text-sm text-muted">Register at your college to see drives you are eligible for.</p>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-medium text-brand">
+          <GraduationCap className="h-3.5 w-3.5" /> Student account
+        </span>
+        <h1 className="mt-3 text-[28px] font-semibold tracking-tight text-ink">Create your account</h1>
+        <p className="mt-1.5 text-sm text-muted">Register at your college to see the drives you are eligible for.</p>
 
-        <form onSubmit={submit} className="mt-8 space-y-5">
-          {error && <Alert items={error.items}>{error.text}</Alert>}
+        <Shake trigger={failures} className="mt-8">
+          <form onSubmit={submit}>
+            {error && <div className="mb-5"><Alert items={error.items}>{error.text}</Alert></div>}
 
-          <Field label="College">
-            <Select
-              required
-              value={form.college_id}
-              onChange={set("college_id")}
-              options={[{ value: "", label: "Choose your college" },
-                ...colleges.map((c) => ({ value: c.id, label: `${c.name} (${c.code})` }))]}
-            />
-          </Field>
+            <motion.div variants={list} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2">
+              <motion.div variants={item} className="sm:col-span-2">
+                <FloatingSelect id="reg-college" label="College" icon={Building2} required value={form.college_id} onChange={set("college_id")}
+                  options={[{ value: "", label: "Choose your college" }, ...colleges.map((c) => ({ value: c.id, label: `${c.name} (${c.code})` }))]} />
+              </motion.div>
+              <motion.div variants={item}>
+                <FloatingInput id="reg-name" label="Full name" icon={UserRound} required value={form.name} onChange={set("name")} autoComplete="name" />
+              </motion.div>
+              <motion.div variants={item}>
+                <FloatingInput id="reg-roll" label="Roll number" icon={Hash} required value={form.roll_no} onChange={set("roll_no")} />
+              </motion.div>
+              <motion.div variants={item}>
+                <FloatingInput id="reg-username" label="Username" icon={UserRound} required value={form.username} onChange={set("username")} autoComplete="username" />
+              </motion.div>
+              <motion.div variants={item}>
+                <FloatingInput id="reg-email" label="Email" icon={AtSign} type="email" required value={form.email} onChange={set("email")} autoComplete="email" />
+              </motion.div>
+              <motion.div variants={item}>
+                <FloatingInput id="reg-password" label="Password (8+ characters)" icon={KeyRound} type="password" required minLength={8}
+                  value={form.password} onChange={set("password")} autoComplete="new-password">
+                  <PasswordStrength value={form.password} />
+                </FloatingInput>
+              </motion.div>
+              <motion.div variants={item}>
+                <FloatingInput id="reg-phone" label="Phone (optional)" icon={Phone} value={form.phone} onChange={set("phone")} autoComplete="tel" />
+              </motion.div>
+              <motion.div variants={item}>
+                <FloatingSelect id="reg-branch" label="Branch" icon={BookOpen} value={form.branch} onChange={set("branch")} options={BRANCHES} />
+              </motion.div>
+              <motion.div variants={item} className="grid grid-cols-2 gap-3">
+                <FloatingInput id="reg-cgpa" label="CGPA" type="number" step="0.01" min="0" max="10" required value={form.cgpa} onChange={set("cgpa")} />
+                <FloatingInput id="reg-backlogs" label="Backlogs" type="number" min="0" required value={form.backlogs} onChange={set("backlogs")} />
+              </motion.div>
+            </motion.div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Full name"><TextInput required value={form.name} onChange={set("name")} autoComplete="name" /></Field>
-            <Field label="Roll number"><TextInput required value={form.roll_no} onChange={set("roll_no")} /></Field>
-            <Field label="Username"><TextInput required value={form.username} onChange={set("username")} autoComplete="username" /></Field>
-            <Field label="Email"><TextInput required type="email" value={form.email} onChange={set("email")} autoComplete="email" /></Field>
-            <Field label="Password" hint="At least 8 characters">
-              <TextInput required type="password" minLength={8} value={form.password} onChange={set("password")} autoComplete="new-password" />
-            </Field>
-            <Field label="Phone (optional)"><TextInput value={form.phone} onChange={set("phone")} autoComplete="tel" /></Field>
-            <Field label="Branch"><Select value={form.branch} onChange={set("branch")} options={BRANCHES} /></Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="CGPA"><TextInput required type="number" step="0.01" min="0" max="10" value={form.cgpa} onChange={set("cgpa")} /></Field>
-              <Field label="Backlogs"><TextInput required type="number" min="0" value={form.backlogs} onChange={set("backlogs")} /></Field>
+            <div className="mt-6 sm:max-w-xs">
+              <SubmitButton state={state} loadingText="Creating account…" successText="Account created">Create account</SubmitButton>
             </div>
-          </div>
-
-          <PrimaryButton type="submit" disabled={saving} className="w-full py-2.5 sm:w-auto">
-            {saving ? "Creating account…" : "Create account"}
-          </PrimaryButton>
-        </form>
+          </form>
+        </Shake>
 
         <p className="mt-6 text-sm text-muted">
           Already registered?{" "}
