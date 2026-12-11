@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Sparkles, Target } from "lucide-react";
+import { AlertCircle, Loader2, Sparkles, Target } from "lucide-react";
 import { api } from "@/utils/api";
 import { Alert, PrimaryButton, errorMessage } from "@/components/ui/Form";
 import { Card, EmptyState, LoadingRows, Page, PageHeader } from "@/components/ui/Page";
@@ -46,7 +46,13 @@ export function StudentMatches() {
       )}
 
       {!data ? (
-        <LoadingRows rows={4} className="p-0" />
+        <div>
+          <p className="mb-3 flex items-center gap-2 text-sm text-muted" role="status">
+            <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+            Ranking drives against your profile…
+          </p>
+          <LoadingRows rows={4} className="p-0" />
+        </div>
       ) : data.matches.length === 0 ? (
         <Card><EmptyState icon={Target} title="No upcoming drives right now" description="Matches appear when your placement cell posts new drives." /></Card>
       ) : (

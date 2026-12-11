@@ -87,3 +87,9 @@ def test_demo_logins_shown_and_work_when_public_demo(app, make_client):
     assert 'superadmin' not in usernames
     for username in usernames:
         assert make_client().login(username, data['password']).status_code == 200
+
+
+def test_student_dashboard_reports_readiness_fields(make_client):
+    data = make_client('aarav_tiet').get('/api/student/dashboard').get_json()
+    assert data['mock_interviews_completed'] == 0
+    assert isinstance(data['student']['skills'], list)

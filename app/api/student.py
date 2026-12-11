@@ -4,7 +4,7 @@ from flask_jwt_extended import current_user
 from app.api import api_bp
 from app.api.serializers import application_json, company_json, student_json
 from app.extensions import db
-from app.models import Application, Company
+from app.models import Application, Company, InterviewSession
 from app.security import roles_required
 from app.services.accounts import update_student
 from app.services.applications import allowed_transitions, apply_to_company, timeline, transition
@@ -38,6 +38,8 @@ def student_dashboard():
             'offered': sum(1 for a in applications if a.status in ('Offered', 'Accepted')),
         },
         'upcoming_drives': upcoming[:3],
+        'mock_interviews_completed': InterviewSession.query.filter_by(
+            student_id=student.id, status='completed').count(),
     })
 
 

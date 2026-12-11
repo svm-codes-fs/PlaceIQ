@@ -66,7 +66,7 @@ export function Sidebar({ user, onLogout, onNavigate }) {
         </span>
         <div className="min-w-0 leading-tight">
           <p className="text-sm font-semibold text-white">PlaceIQ</p>
-          <p className="truncate text-2xs text-slate-400">{user.college ? user.college.name : "Platform administration"}</p>
+          <p className="truncate text-2xs text-slate-400" title={user.college?.name}>{user.college ? `${user.college.code} · Placement cell` : "Platform administration"}</p>
         </div>
       </div>
 

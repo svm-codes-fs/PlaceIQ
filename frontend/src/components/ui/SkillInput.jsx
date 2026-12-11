@@ -70,7 +70,9 @@ export function ScoreBar({ score }) {
       <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-100">
         <div className={cn("h-full rounded-full", color)} style={{ width: `${Math.max(3, score)}%` }} />
       </div>
-      <span className="num w-7 text-right text-sm font-semibold text-ink">{score}</span>
+      <span className="num w-16 text-sm font-semibold text-ink">
+        {score}%<span className="ml-1 text-2xs font-medium text-muted">match</span>
+      </span>
     </div>
   );
 }
