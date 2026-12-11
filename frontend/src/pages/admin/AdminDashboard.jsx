@@ -66,7 +66,7 @@ function PlacementDonut({ placed, total, rate }) {
       <div className="relative">
         <svg viewBox="0 0 140 140" className="h-44 w-44 -rotate-90" role="img"
           aria-label={`${placed} of ${total} students placed (${rate}%)`}>
-          <circle cx="70" cy="70" r={R} fill="none" stroke="#E2E8F0" strokeWidth="16" />
+          <circle cx="70" cy="70" r={R} fill="none" className="stroke-chart-track" strokeWidth="16" />
           {share > 0 && (
             <circle cx="70" cy="70" r={R} fill="none" stroke="#16A34A" strokeWidth="16" strokeLinecap="round"
               strokeDasharray={`${share * C} ${C}`} />

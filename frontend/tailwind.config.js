@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -12,14 +13,14 @@ export default {
       colors: {
         // PlaceIQ design tokens
         navy: { DEFAULT: '#17243A', 700: '#1E2E48', 600: '#273A58' },
-        canvas: '#F5F7FB',
-        ink: '#172033',
-        muted: '#64748B',
-        line: '#E5EAF1',
-        brand: { DEFAULT: '#2563EB', hover: '#1D4ED8', soft: '#EFF4FF' },
-        success: { DEFAULT: '#15803D', soft: '#F0FDF4' },
-        warning: { DEFAULT: '#B45309', soft: '#FFFBEB' },
-        danger: { DEFAULT: '#B91C1C', soft: '#FEF2F2' },
+        canvas: 'rgb(var(--c-canvas) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        brand: { DEFAULT: '#2563EB', hover: '#1D4ED8', soft: 'rgb(var(--c-brand-soft) / <alpha-value>)' },
+        success: { DEFAULT: 'rgb(var(--c-success) / <alpha-value>)', soft: 'rgb(var(--c-success-soft) / <alpha-value>)' },
+        warning: { DEFAULT: 'rgb(var(--c-warning) / <alpha-value>)', soft: 'rgb(var(--c-warning-soft) / <alpha-value>)' },
+        danger: { DEFAULT: 'rgb(var(--c-danger) / <alpha-value>)', soft: 'rgb(var(--c-danger-soft) / <alpha-value>)' },
       },
       boxShadow: {
         card: '0 1px 2px rgba(16, 24, 40, 0.04)',

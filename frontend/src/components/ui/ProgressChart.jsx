@@ -28,16 +28,16 @@ export function ProgressChart({ points }) {
         aria-label={`Interview score over ${points.length} sessions, from ${points[0].score} to ${points[points.length - 1].score} out of 10`}>
         {[0, 5, 10].map((v) => (
           <g key={v}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#E5EAF1" strokeWidth="1" />
-            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" fontSize="10" fill="#64748B">{v}</text>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="stroke-chart-track" strokeWidth="1" />
+            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" fontSize="10" className="fill-current text-muted">{v}</text>
           </g>
         ))}
-        <text x={PAD.left} y={H - 8} fontSize="10" fill="#64748B">{fmt(points[0].date)}</text>
-        <text x={W - PAD.right} y={H - 8} fontSize="10" fill="#64748B" textAnchor="end">{fmt(points[points.length - 1].date)}</text>
+        <text x={PAD.left} y={H - 8} fontSize="10" className="fill-current text-muted">{fmt(points[0].date)}</text>
+        <text x={W - PAD.right} y={H - 8} fontSize="10" className="fill-current text-muted" textAnchor="end">{fmt(points[points.length - 1].date)}</text>
         <path d={path} fill="none" stroke={LINE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => (
           <g key={p.id}>
-            <circle cx={x(i)} cy={y(p.score)} r={hover === i ? 5 : 4} fill={LINE} stroke="#FFFFFF" strokeWidth="2" />
+            <circle cx={x(i)} cy={y(p.score)} r={hover === i ? 5 : 4} fill={LINE} className="stroke-white dark:stroke-[#111A2B]" strokeWidth="2" />
             {/* Larger invisible hit target for hover and keyboard focus */}
             <circle cx={x(i)} cy={y(p.score)} r="14" fill="transparent" tabIndex={0}
               aria-label={`${fmt(p.date)}, ${p.round_type} round: ${p.score} out of 10`}
@@ -47,7 +47,7 @@ export function ProgressChart({ points }) {
         ))}
         {/* Direct label on the latest point only */}
         <text x={x(points.length - 1) - 8} y={y(points[points.length - 1].score) - 10} textAnchor="end"
-          fontSize="11" fontWeight="700" fill="#172033">{points[points.length - 1].score}</text>
+          fontSize="11" fontWeight="700" className="fill-current text-ink">{points[points.length - 1].score}</text>
       </svg>
       {hover !== null && (
         <div className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-md border border-line bg-white px-3 py-2 text-xs shadow-pop"

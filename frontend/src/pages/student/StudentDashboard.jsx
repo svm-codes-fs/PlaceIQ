@@ -118,7 +118,7 @@ function WelcomeBanner({ student, done, total }) {
           <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{student.name}</h1>
           <p className="mt-1 text-sm text-slate-300">{student.branch} · CGPA {student.cgpa}</p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link to="/student/matches" className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-navy hover:bg-slate-100">
+            <Link to="/student/matches" className="inline-flex items-center gap-2 rounded-lg bg-[#ffffff] px-3.5 py-2 text-sm font-semibold text-navy hover:bg-[#f1f5f9]">
               <Sparkles className="h-4 w-4 text-brand" /> See my job matches
             </Link>
             <Link to="/student/companies" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-3.5 py-2 text-sm font-medium text-white hover:bg-white/10">

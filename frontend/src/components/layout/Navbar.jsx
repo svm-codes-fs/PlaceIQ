@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Navbar({ user, onMenu }) {
   return (
@@ -23,7 +24,10 @@ export function Navbar({ user, onMenu }) {
           )}
         </p>
       </div>
-      {user?.role !== "super_admin" && <NotificationBell />}
+      <div className="flex shrink-0 items-center gap-1">
+        <ThemeToggle />
+        {user?.role !== "super_admin" && <NotificationBell />}
+      </div>
     </header>
   );
 }

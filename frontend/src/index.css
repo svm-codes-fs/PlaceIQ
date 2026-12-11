@@ -3,6 +3,34 @@
 @tailwind utilities;
 
 @layer base {
+  /* Colour tokens (RGB channels) — light by default, dark under html.dark */
+  :root {
+    --c-canvas: 245 247 251;
+    --c-ink: 23 32 51;
+    --c-muted: 100 116 139;
+    --c-line: 229 234 241;
+    --c-brand-soft: 239 244 255;
+    --c-success: 21 128 61;
+    --c-success-soft: 240 253 244;
+    --c-warning: 180 83 9;
+    --c-warning-soft: 255 251 235;
+    --c-danger: 185 28 28;
+    --c-danger-soft: 254 242 242;
+  }
+  html.dark {
+    color-scheme: dark;
+    --c-canvas: 11 18 32;
+    --c-ink: 226 232 240;
+    --c-muted: 148 163 184;
+    --c-line: 37 50 74;
+    --c-brand-soft: 23 37 84;
+    --c-success: 74 222 128;
+    --c-success-soft: 14 42 28;
+    --c-warning: 251 191 36;
+    --c-warning-soft: 45 31 8;
+    --c-danger: 248 113 113;
+    --c-danger-soft: 45 18 21;
+  }
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -50,3 +78,38 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Night mode: re-map the neutral and tinted utilities the app uses ---- */
+html.dark .bg-white { background-color: #111A2B; }
+html.dark .bg-slate-50, html.dark .bg-slate-50\/70, html.dark .disabled\:bg-slate-50:disabled { background-color: #162135; }
+html.dark .bg-slate-100 { background-color: #1C2840; }
+html.dark .bg-slate-200 { background-color: #25324A; }
+html.dark .bg-slate-300 { background-color: #334155; }
+html.dark .hover\:bg-white:hover, html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-50\/60:hover { background-color: #1A2539; }
+html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-200:hover { background-color: #25324A; }
+html.dark .table-base tbody tr:hover { background-color: #152034; }
+html.dark .text-slate-500 { color: #94A3B8; }
+html.dark .text-slate-600, html.dark .text-slate-700 { color: #CBD5E1; }
+html.dark .ring-slate-200, html.dark .border-slate-300 { --tw-ring-color: #334155; border-color: #334155; }
+html.dark .text-brand, html.dark .hover\:text-brand:hover, html.dark .group:hover .group-hover\:text-brand { color: #60A5FA; }
+html.dark .hover\:text-brand-hover:hover { color: #93C5FD; }
+html.dark .shadow-card { --tw-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+/* Status badges and tinted chips */
+html.dark .bg-green-50 { background-color: rgba(34, 197, 94, 0.12); }
+html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.14); }
+html.dark .bg-sky-50 { background-color: rgba(14, 165, 233, 0.14); }
+html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14); }
+html.dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.14); }
+html.dark .bg-violet-50 { background-color: rgba(139, 92, 246, 0.16); }
+html.dark .text-green-700 { color: #4ADE80; }
+html.dark .text-blue-700 { color: #93C5FD; }
+html.dark .text-sky-700 { color: #7DD3FC; }
+html.dark .text-amber-800 { color: #FBBF24; }
+html.dark .text-red-700 { color: #F87171; }
+html.dark .text-violet-600 { color: #C4B5FD; }
+html.dark .ring-green-200, html.dark .ring-blue-200, html.dark .ring-sky-200, html.dark .ring-amber-200,
+html.dark .ring-red-200 { --tw-ring-color: rgba(148, 163, 184, 0.22); }
+html.dark .border-red-200, html.dark .border-blue-200 { border-color: rgba(148, 163, 184, 0.25); }
+/* Chart strokes */
+html.dark .stroke-chart-track { stroke: #25324A; }
+.stroke-chart-track { stroke: #E2E8F0; }
