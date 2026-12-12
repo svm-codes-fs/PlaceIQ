@@ -104,9 +104,9 @@ export function StudentCompanies() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-ink">{company.name}</p>
                     <p className="truncate text-xs text-muted">{company.role_offered}</p>
+                    <div className="mt-1.5"><ScoreBar score={company.score} /></div>
                   </div>
-                  <div className="hidden shrink-0 sm:block"><ScoreBar score={company.score} /></div>
-                  <dl className="hidden shrink-0 gap-8 text-right md:flex">
+                  <dl className="hidden shrink-0 gap-8 text-right xl:flex">
                     <Meta label="Package" value={`₹${company.package_lpa} LPA`} />
                     <Meta label="Min CGPA" value={company.min_cgpa} />
                     <Meta label="Max backlogs" value={company.max_backlogs} />
@@ -128,11 +128,9 @@ export function StudentCompanies() {
                     )}
                   </div>
                 </div>
-                <p className="num mt-2 pl-12 text-xs text-muted md:hidden">
+                <p className="num mt-2 pl-12 text-xs text-muted xl:hidden">
                   ₹{company.package_lpa} LPA · Min CGPA {company.min_cgpa} · Max backlogs {company.max_backlogs}
                 </p>
-
-                <div className="mt-2 sm:hidden pl-12"><ScoreBar score={company.score} /></div>
 
                 {/* How the student's skills line up with the drive */}
                 {(company.matched_skills.length > 0 || company.missing_skills.length > 0) && (
