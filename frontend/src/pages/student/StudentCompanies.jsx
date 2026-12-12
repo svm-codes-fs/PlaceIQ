@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Briefcase, AlertCircle } from "lucide-react";
+import { Briefcase, AlertCircle, Lock } from "lucide-react";
 import { api } from "@/utils/api";
 import { Alert, PrimaryButton, errorMessage } from "@/components/ui/Form";
 import { Avatar, Card, EmptyState, LoadingRows, Page, PageHeader, SearchInput, Tabs } from "@/components/ui/Page";
@@ -83,7 +83,9 @@ export function StudentCompanies() {
                     ) : !company.is_eligible ? (
                       <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-muted">Ineligible</span>
                     ) : company.status !== "Upcoming" ? (
-                      <StatusBadge status={company.status} />
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-muted">
+                        <Lock className="h-3 w-3" aria-hidden="true" /> Closed
+                      </span>
                     ) : (
                       <PrimaryButton onClick={() => handleApply(company)} disabled={applyingId === company.id}>
                         {applyingId === company.id ? "Applying…" : "Apply"}
@@ -94,6 +96,16 @@ export function StudentCompanies() {
                 <p className="num mt-2 pl-12 text-xs text-muted md:hidden">
                   ₹{company.package_lpa} LPA · Min CGPA {company.min_cgpa} · Max backlogs {company.max_backlogs}
                 </p>
+
+                {/* Eligible, but the drive has stopped taking applications */}
+                {company.is_eligible && !company.application_status && company.status !== "Upcoming" && (
+                  <p className="mt-3 flex items-start gap-2 rounded-md bg-slate-50 px-3 py-2 text-xs text-muted sm:ml-12">
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {company.status === "Ongoing"
+                      ? "Applications are closed: this drive is already under way. You meet its requirements, so watch for its next drive."
+                      : "Applications are closed: this drive has finished."}
+                  </p>
+                )}
 
                 {/* Why the student cannot apply */}
                 {!company.is_eligible && !company.application_status && (

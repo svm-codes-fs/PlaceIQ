@@ -59,7 +59,12 @@ export function StudentDashboard() {
           flush
         >
           {upcoming_drives.length === 0 ? (
-            <EmptyState icon={Briefcase} title="No upcoming drives" description="New drives appear here when your placement cell posts them." />
+            <EmptyState
+              icon={Briefcase}
+              title="No drives open to you right now"
+              description="Drives you can apply to appear here. Some drives may be closed or need a different CGPA, branch or backlog count."
+              action={<Link to="/student/companies" className="text-sm font-medium text-brand hover:text-brand-hover">See all drives and why</Link>}
+            />
           ) : (
             <div className="overflow-x-auto">
               <table className="table-base">

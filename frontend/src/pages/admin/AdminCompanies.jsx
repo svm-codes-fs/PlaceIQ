@@ -10,6 +10,18 @@ import { CompanyCandidates } from "./CompanyCandidates";
 
 const BRANCHES = ["CSE", "ECE", "ME", "CE", "EE", "CHE"];
 const STATUSES = ["Upcoming", "Ongoing", "Completed"];
+
+// What each drive status means for students (shown in the drive form)
+const STATUS_OPTIONS = [
+  { value: "Upcoming", label: "Upcoming · open for applications" },
+  { value: "Ongoing", label: "Ongoing · applications closed" },
+  { value: "Completed", label: "Completed · drive finished" },
+];
+const STATUS_HINTS = {
+  Upcoming: "Eligible students can apply until you change the status.",
+  Ongoing: "Students can no longer apply. Use this once the company is on campus.",
+  Completed: "The drive is over. Students can no longer apply.",
+};
 const EMPTY = {
   name: "", role_offered: "", description: "", package_lpa: "", min_cgpa: "0", max_backlogs: "0",
   allowed_branches: [...BRANCHES], required_skills: [], visit_date: "", status: "Upcoming",
@@ -181,7 +193,7 @@ function CompanyForm({ company, onClose, onSaved }) {
           <Field label="Drive date"><TextInput type="date" value={form.visit_date} onChange={set("visit_date")} /></Field>
           <Field label="Minimum CGPA"><TextInput required type="number" step="0.01" min="0" max="10" value={form.min_cgpa} onChange={set("min_cgpa")} /></Field>
           <Field label="Maximum backlogs"><TextInput required type="number" min="0" value={form.max_backlogs} onChange={set("max_backlogs")} /></Field>
-          <Field label="Status"><Select value={form.status} onChange={set("status")} options={STATUSES} /></Field>
+          <Field label="Status" hint={STATUS_HINTS[form.status]}><Select value={form.status} onChange={set("status")} options={STATUS_OPTIONS} /></Field>
         </div>
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-ink">Allowed branches</legend>
