@@ -3,8 +3,8 @@ Real-time push over Socket.IO.
 
 Served under /api/socket.io so the JWT access cookie (scoped to /api/) is sent
 with the handshake. Browsers connect with that cookie and join a private room
-`user:<id>`. Anything that calls `push_to_user` — a request handler or a
-Celery worker in another process — reaches that browser: with REDIS_URL
+`user:<id>`. Anything that calls `push_to_user` (a request handler, or a
+Celery worker in another process) reaches that browser: with REDIS_URL
 configured, emits go through Redis (the Socket.IO message queue), so workers
 can push to clients connected to the API server.
 """

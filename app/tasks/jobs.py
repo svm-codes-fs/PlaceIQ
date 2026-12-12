@@ -66,7 +66,7 @@ def notify_new_drive(company_id):
     with college_context(company.college_id):
         users = [s.user for s in Student.query.all() if not PolicyEvaluator(s).failures(company)]
         notify(users, 'new_drive', f'New drive: {company.name}',
-               f'{company.role_offered}, ₹{company.package_lpa} LPA — you are eligible to apply.',
+               f'{company.role_offered}, ₹{company.package_lpa} LPA. You are eligible to apply.',
                link='/student/companies')
     return len(users)
 

@@ -1,4 +1,4 @@
-# PlaceIQ — AI-powered campus placement platform
+# PlaceIQ
 
 [![CI](https://github.com/svm-codes-fs/PlaceIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/svm-codes-fs/PlaceIQ/actions/workflows/ci.yml)
 ![Coverage](https://img.shields.io/badge/coverage-89%25-brightgreen)
@@ -21,15 +21,15 @@ so other visitors may have changed things.
 **Demo video:** [docs/demo.webm](docs/demo.webm) (a full walkthrough: student, college admin, super admin).
 **More screenshots:** [docs/screenshots/](docs/screenshots/).
 
-## Highlights
+## What it does
 
-- **Multi-tenant by design.** Every college's data is isolated by SQLAlchemy session hooks that add the college filter to every query and refuse cross-college writes; a PostgreSQL trigger enforces the same rules if the API is bypassed.
-- **AI resume parsing.** Claude reads the PDF and returns structured skills, projects and experience (validated structured outputs); students review the result before it's used. Without an API key an offline parser takes over.
-- **Semantic job matching.** Local embeddings (`bge-small-en-v1.5`, no API cost) in pgvector, combined with required-skill coverage and eligibility. **Precision@5 of 0.95** on a labelled set (random: 0.125).
-- **AI mock interviews.** Questions written for the drive and the student's own profile; answers scored on correctness, clarity and depth with specific feedback, plus a progress chart.
-- **Placement policy engine.** Rules are data, not code (offer limits, dream-tier lock, CGPA floor, one job per student), and "Why can't I apply?" lists every failed rule.
-- **Real-time and background work.** Celery + Redis for resume parsing, scoring, bulk imports, emails and scheduled offer expiry; Socket.IO pushes notifications to the right user live, even from worker processes.
-- **Measured, not assumed.** Composite indexes made the busiest admin query 38× faster, pagination took an endpoint from 1,081 ms to 26 ms, and an HNSW index was dropped after measuring recall 0.26 under the tenant filter. See [BENCHMARKS.md](BENCHMARKS.md).
+- Each college's data is kept separate. SQLAlchemy session hooks add the college filter to every query and block cross-college writes, and a PostgreSQL trigger enforces the same rules if something bypasses the API.
+- Resume parsing: Claude reads the PDF and returns skills, projects and experience as validated structured output, and the student reviews it before it's used. Without an API key, an offline parser is used instead.
+- Job matching uses local embeddings (`bge-small-en-v1.5`, no API cost) stored in pgvector, combined with required-skill coverage and eligibility. Precision@5 is 0.95 on a labelled set (random picks score 0.125).
+- Mock interviews: questions are generated from the drive and the student's profile, and answers are scored on correctness, clarity and depth, with feedback and a progress chart.
+- Placement rules (offer limits, dream-tier lock, CGPA floor, one job per student) are stored as data, not code. The "Why can't I apply?" view lists every rule a student fails.
+- Celery and Redis handle resume parsing, scoring, bulk imports, emails and scheduled offer expiry. Socket.IO pushes notifications to the right user, including from worker processes.
+- Performance: composite indexes made the busiest admin query 38× faster, pagination took an endpoint from 1,081 ms to 26 ms, and I dropped an HNSW index after it measured 0.26 recall under the per-college filter. Details in [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Architecture
 
@@ -172,7 +172,6 @@ production stack in Docker with an end-to-end smoke test through nginx.
 
 - [BENCHMARKS.md](BENCHMARKS.md): query plans, endpoint latency, load test, matching quality
 - [DEPLOY.md](DEPLOY.md): one-VM deployment with Docker, or managed services
-- [docs/RESUME.md](docs/RESUME.md): how to describe this project on a resume
 - [PROJECT_REPORT.md](PROJECT_REPORT.md): the original DBMS course report (UCS310, Thapar)
 
 ## Project structure

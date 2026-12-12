@@ -23,7 +23,7 @@ the eligibility trigger) and 20,000 audit events. Students and drives carry real
 | Exact per-college vector search (1,667 students) | **1.8 ms** median |
 | HNSW index with a per-college filter | returned **13 of 50** rows (recall 0.26) → not used |
 | Load test, 100 concurrent users | **47 req/s, p95 250 ms, 0 errors** |
-| Throughput ceiling, one API process | **~61–63 req/s**, still 0 errors at 500 users |
+| Throughput ceiling, one API process | **~61-63 req/s**, still 0 errors at 500 users |
 | Job matching precision@5 (labelled synthetic set) | **0.95** (random 0.125, skills only 0.89) |
 | Test coverage | **89%** of 2,242 statements, 58 tests |
 
@@ -88,7 +88,7 @@ load related rows in the same query. Applicant counts moved into a SQL subquery.
 [`benchmarks/locustfile.py`](benchmarks/locustfile.py): 80% students (dashboard, drives, job matches,
 applications, notifications) and 20% college admins (dashboard, paged and
 searched applications, students, drives). Each user signs in once, then waits
-1–3 s between requests. Users ramp up at 10 per second; each run lasts 90 s.
+1-3 s between requests. Users ramp up at 10 per second; each run lasts 90 s.
 
 | Concurrent users | Requests | Failures | Throughput (req/s) | Median (ms) | p95 (ms) | p99 (ms) |
 |---|---|---|---|---|---|---|
@@ -113,7 +113,7 @@ horizontally.
 fixed seed: 8 role families (backend, frontend, data/ML, DevOps, embedded, VLSI,
 mechanical, civil), 5 jobs each (40 jobs) and 7 students each (56 students).
 Families overlap on purpose (backend and DevOps share Docker and AWS; embedded
-and VLSI share Verilog and digital electronics), and every student lists 1–2
+and VLSI share Verilog and digital electronics), and every student lists 1-2
 skills from other families and describes a project in plain language. A job is
 relevant when it is in the student's family, so the best possible precision@5 is 1.0.
 

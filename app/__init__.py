@@ -1,5 +1,5 @@
 """
-PlaceIQ — Flask Application Factory
+PlaceIQ Flask application factory
 
 Layout:
     app/api/       JSON REST API used by the React frontend

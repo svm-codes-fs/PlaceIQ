@@ -37,7 +37,7 @@ export function AdminReports() {
         <StatCard icon={UserX} label="Not yet placed" value={unplaced.toLocaleString()} tone={unplaced > 0 ? "warning" : "default"} />
       </section>
 
-      <Card title="Placement rate by branch" description="Share of each branch's students who have accepted an offer (0–100%)" flush>
+      <Card title="Placement rate by branch" description="Share of each branch's students who have accepted an offer (0-100%)" flush>
         {branches.length === 0 ? (
           <EmptyState icon={BarChart3} title="No branch data yet" description="Branch figures appear once students are registered." />
         ) : (

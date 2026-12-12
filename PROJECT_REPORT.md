@@ -1,7 +1,7 @@
 # Placement Management System
 ## Project Report
 
-**Course:** UCS310 — Database Management Systems  
+**Course:** UCS310, Database Management Systems  
 **Institution:** Thapar Institute of Engineering and Technology, Patiala  
 **Team Lead:** Shivam Raj  
 **Date:** May 2026
@@ -30,21 +30,21 @@
 
 ### 1.1 Background
 
-Campus placement is a critical phase in the academic lifecycle of engineering students. Managing the end-to-end placement process — from company registrations and eligibility filtering to application tracking and result announcements — involves significant administrative overhead. Traditional manual methods using spreadsheets and emails are error-prone, lack real-time visibility, and do not scale as the number of students and recruiting companies grows.
+Placement season involves a lot of admin work: registering companies, filtering eligible students, tracking applications and announcing results. Done with spreadsheets and email, it is error-prone, hard to follow while it is happening, and gets harder as the number of students and companies grows.
 
 ### 1.2 Problem Statement
 
-Design and implement a web-based **Placement Management System (PMS)** that automates the complete placement workflow for an engineering institution. The system must demonstrate mastery of relational database concepts including normalization, stored procedures, triggers, joins, and aggregate functions — all core topics of the UCS310 DBMS curriculum.
+Design and implement a web-based **Placement Management System (PMS)** that automates the complete placement workflow for an engineering institution. The system uses the main relational database topics from the UCS310 syllabus: normalization, stored procedures, triggers, joins and aggregate functions.
 
 ### 1.3 Scope
 
 The system covers the following functional areas:
 
-- **Student Management** — Registration, profile maintenance, and placement status tracking.
-- **Company Management** — CRUD operations for recruiting companies with configurable eligibility criteria.
-- **Application Workflow** — Students apply to eligible companies; administrators track application statuses.
-- **Result Recording** — Admin records final outcomes; the database automatically updates placement statuses.
-- **Reporting & Analytics** — Company-wise placement reports, eligibility lists, and aggregate statistics.
+- **Student Management**: Registration, profile maintenance, and placement status tracking.
+- **Company Management**: CRUD operations for recruiting companies with configurable eligibility criteria.
+- **Application Workflow**: Students apply to eligible companies; administrators track application statuses.
+- **Result Recording**: Admin records final outcomes; the database automatically updates placement statuses.
+- **Reporting & Analytics**: Company-wise placement reports, eligibility lists, and aggregate statistics.
 
 ---
 
@@ -91,7 +91,7 @@ The system covers the following functional areas:
 
 ## 4. System Architecture
 
-### 4.1 Architecture Pattern — MVC (Model-View-Controller)
+### 4.1 Architecture Pattern: MVC (Model-View-Controller)
 
 ```
 ┌──────────────────────────────────────────────────────────┐
@@ -146,7 +146,7 @@ placement management system/
 │       ├── css/style.css           # Complete stylesheet
 │       └── js/main.js              # Client-side scripts
 └── sql/
-    ├── 01_schema.sql               # DDL — Tables & Constraints
+    ├── 01_schema.sql               # DDL: tables & constraints
     ├── 02_procedures.sql           # Stored Procedures
     ├── 03_triggers.sql             # Database Triggers
     └── 04_seed.sql                 # Sample/Seed Data
@@ -240,7 +240,7 @@ students (
     email            VARCHAR(120) NOT NULL,
     phone            VARCHAR(15),
     branch           ENUM('CSE','ECE','ME','CE','EE','CHE') NOT NULL,
-    cgpa             DECIMAL(4,2) NOT NULL  CHECK(0.00–10.00),
+    cgpa             DECIMAL(4,2) NOT NULL  CHECK(0.00-10.00),
     backlogs         INT NOT NULL DEFAULT 0 CHECK(≥0),
     placement_status ENUM('Unplaced','Placed') DEFAULT 'Unplaced',
     created_at       TIMESTAMP,
@@ -256,7 +256,7 @@ companies (
     description      TEXT,
     role_offered     VARCHAR(100) NOT NULL,
     package_lpa      DECIMAL(6,2) NOT NULL CHECK(>0),
-    min_cgpa         DECIMAL(4,2) DEFAULT 0.00 CHECK(0.00–10.00),
+    min_cgpa         DECIMAL(4,2) DEFAULT 0.00 CHECK(0.00-10.00),
     max_backlogs     INT DEFAULT 0 CHECK(≥0),
     allowed_branches VARCHAR(100) DEFAULT 'CSE,ECE,ME,CE,EE,CHE',
     visit_date       DATE,
@@ -471,10 +471,10 @@ The system implements role-based access control with two roles:
 ### 9.3 Template Architecture
 
 All templates extend a common `base.html` that provides:
-- **Sidebar navigation** — Role-aware menu items with active state highlighting
-- **Flash message system** — Color-coded success/error/warning/info notifications
-- **Responsive layout** — Mobile-friendly with collapsible sidebar
-- **Footer** — Course and institution information
+- **Sidebar navigation**: Role-aware menu items with active state highlighting
+- **Flash message system**: Color-coded success/error/warning/info notifications
+- **Responsive layout**: Mobile-friendly with collapsible sidebar
+- **Footer**: Course and institution information
 
 ### 9.4 Design System
 
@@ -483,7 +483,7 @@ The UI follows a **dark glassmorphism** design language:
 | Design Element | Implementation |
 |---------------|----------------|
 | Color Scheme | Dark background (#0f0f1a) with vibrant gradient accents |
-| Typography | Inter (Google Fonts) with weights 300–800 |
+| Typography | Inter (Google Fonts) with weights 300-800 |
 | Cards | Semi-transparent with backdrop blur and subtle borders |
 | Animations | Hover transitions, slide-down flash messages |
 | Responsiveness | CSS Grid + media queries for mobile/tablet/desktop |
@@ -568,15 +568,15 @@ The UI follows a **dark glassmorphism** design language:
 
 ### 12.1 Summary
 
-The Placement Management System successfully demonstrates the practical application of core DBMS concepts in a real-world scenario. The project achieves all seven stated objectives:
+The system meets the seven objectives set at the start:
 
-1. **3NF Schema** — Five normalized tables with proper functional dependencies.
-2. **Stored Procedures** — Six procedures encapsulating business logic at the database level.
-3. **Triggers** — Two triggers for automatic status management and eligibility validation.
-4. **JOINs & Aggregates** — Multi-table queries for comprehensive placement reporting.
-5. **CRUD Operations** — Full create, read, update, delete functionality via a web interface.
-6. **Data Integrity** — CHECK, UNIQUE, FOREIGN KEY, and NOT NULL constraints throughout.
-7. **Role-Based Access** — Separate admin and student interfaces with proper authorization.
+1. **3NF Schema**: Five normalized tables with proper functional dependencies.
+2. **Stored Procedures**: Six procedures encapsulating business logic at the database level.
+3. **Triggers**: Two triggers for automatic status management and eligibility validation.
+4. **JOINs & Aggregates**: Multi-table queries for comprehensive placement reporting.
+5. **CRUD Operations**: Full create, read, update, delete functionality via a web interface.
+6. **Data Integrity**: CHECK, UNIQUE, FOREIGN KEY, and NOT NULL constraints throughout.
+7. **Role-Based Access**: Separate admin and student interfaces with proper authorization.
 
 ### 12.2 DBMS Concepts Demonstrated
 
@@ -597,12 +597,12 @@ The Placement Management System successfully demonstrates the practical applicat
 
 ### 12.3 Future Enhancements
 
-- **Email Notifications** — Automated alerts for application status changes.
-- **Resume Upload** — File upload feature for student resumes.
-- **Interview Scheduling** — Calendar integration for interview slots.
-- **Analytics Dashboard** — Charts and graphs using Chart.js or D3.js.
-- **Export to PDF/Excel** — Downloadable reports.
-- **Multi-institution Support** — Tenant-based architecture for multiple colleges.
+- **Email Notifications**: Automated alerts for application status changes.
+- **Resume Upload**: File upload feature for student resumes.
+- **Interview Scheduling**: Calendar integration for interview slots.
+- **Analytics Dashboard**: Charts and graphs using Chart.js or D3.js.
+- **Export to PDF/Excel**: Downloadable reports.
+- **Multi-institution Support**: Tenant-based architecture for multiple colleges.
 
 ---
 
@@ -610,11 +610,11 @@ The Placement Management System successfully demonstrates the practical applicat
 
 1. Elmasri, R., & Navathe, S. B. (2016). *Fundamentals of Database Systems* (7th ed.). Pearson.
 2. Silberschatz, A., Korth, H. F., & Sudarshan, S. (2019). *Database System Concepts* (7th ed.). McGraw-Hill.
-3. Flask Documentation — https://flask.palletsprojects.com/
-4. SQLAlchemy Documentation — https://docs.sqlalchemy.org/
-5. MySQL 8.0 Reference Manual — https://dev.mysql.com/doc/refman/8.0/en/
-6. Flask-Login Documentation — https://flask-login.readthedocs.io/
-7. Werkzeug Security — https://werkzeug.palletsprojects.com/en/stable/utils/#module-werkzeug.security
+3. Flask Documentation: https://flask.palletsprojects.com/
+4. SQLAlchemy Documentation: https://docs.sqlalchemy.org/
+5. MySQL 8.0 Reference Manual: https://dev.mysql.com/doc/refman/8.0/en/
+6. Flask-Login Documentation: https://flask-login.readthedocs.io/
+7. Werkzeug Security: https://werkzeug.palletsprojects.com/en/stable/utils/#module-werkzeug.security
 
 ---
 
@@ -663,7 +663,7 @@ mysql -u root -p < sql/04_seed.sql
 
 | File | Lines | Purpose |
 |------|-------|---------|
-| `sql/01_schema.sql` | 150 | DDL — 5 tables with constraints and indexes |
+| `sql/01_schema.sql` | 150 | DDL: 5 tables with constraints and indexes |
 | `sql/02_procedures.sql` | 220 | 6 stored procedures |
 | `sql/03_triggers.sql` | 106 | 2 database triggers |
 | `sql/04_seed.sql` | 94 | Seed data (1 admin, 10 students, 5 companies) |

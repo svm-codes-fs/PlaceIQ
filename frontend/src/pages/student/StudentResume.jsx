@@ -128,7 +128,7 @@ export function StudentResume() {
                         <p className="mb-2 text-xs font-medium text-muted">Projects</p>
                         <ul className="space-y-2">
                           {parsed.projects.map((p) => (
-                            <li key={p.name} className="text-sm text-muted"><span className="font-medium text-ink">{p.name}</span> — {p.summary}</li>
+                            <li key={p.name} className="text-sm text-muted"><span className="font-medium text-ink">{p.name}</span>: {p.summary}</li>
                           ))}
                         </ul>
                       </div>

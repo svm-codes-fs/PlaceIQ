@@ -56,7 +56,7 @@ export function StudentInterviews() {
             <Field label="Round"><Select value={form.round_type} onChange={(e) => setForm({ ...form, round_type: e.target.value })} options={ROUNDS} /></Field>
             <Field label="For a drive (optional)">
               <Select value={form.company_id} onChange={(e) => setForm({ ...form, company_id: e.target.value })}
-                options={[{ value: "", label: "General practice" }, ...drives.map((d) => ({ value: d.id, label: `${d.name} — ${d.role_offered}` }))]} />
+                options={[{ value: "", label: "General practice" }, ...drives.map((d) => ({ value: d.id, label: `${d.name}, ${d.role_offered}` }))]} />
             </Field>
             <Field label="Questions">
               <Select value={form.count} onChange={(e) => setForm({ ...form, count: e.target.value })} options={["3", "5", "8"]} />
@@ -90,7 +90,7 @@ export function StudentInterviews() {
                     <td className="capitalize">{s.round_type}</td>
                     <td>{s.company ? s.company.name : "General"}</td>
                     <td className="text-muted">{STATUS_TEXT[s.status]}</td>
-                    <td className="num text-right font-medium">{s.overall_score != null ? `${s.overall_score}/10` : "—"}</td>
+                    <td className="num text-right font-medium">{s.overall_score != null ? `${s.overall_score}/10` : "-"}</td>
                     <td className="text-right">
                       <Link to={`/student/interviews/${s.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-hover">
                         {s.status === "ready" ? "Continue" : "Open"} <ArrowRight className="h-3.5 w-3.5" />

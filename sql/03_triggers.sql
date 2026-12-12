@@ -1,5 +1,5 @@
 -- ============================================================
--- Placement Management System — Triggers (MySQL 8.0+)
+-- Placement Management System: Triggers (MySQL 8.0+)
 -- ============================================================
 
 USE placement_db;

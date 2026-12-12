@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  /* Colour tokens (RGB channels) — light by default, dark under html.dark */
+  /* Colour tokens (RGB channels). Light by default, dark under html.dark */
   :root {
     --c-canvas: 245 247 251;
     --c-ink: 23 32 51;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-// "Showing 26–50 of 1,667" with previous/next buttons
+// "Showing 26-50 of 1,667" with previous/next buttons
 export function Pagination({ page, perPage, total, onPage }) {
   if (total <= perPage) return null;
   const pages = Math.ceil(total / perPage);
@@ -11,7 +11,7 @@ export function Pagination({ page, perPage, total, onPage }) {
   return (
     <nav className="flex items-center justify-between border-t border-line px-4 py-3" aria-label="Pagination">
       <p className="text-sm text-muted">
-        Showing <span className="num font-medium text-ink">{from.toLocaleString()}–{to.toLocaleString()}</span> of{" "}
+        Showing <span className="num font-medium text-ink">{from.toLocaleString()}-{to.toLocaleString()}</span> of{" "}
         <span className="num font-medium text-ink">{total.toLocaleString()}</span>
       </p>
       <div className="flex items-center gap-2">

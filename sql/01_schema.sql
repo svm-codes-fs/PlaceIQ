@@ -1,5 +1,5 @@
 -- ============================================================
--- Placement Management System — Database Schema (MySQL 8.0+)
+-- Placement Management System: Database Schema (MySQL 8.0+)
 -- Course: UCS310 - Database Management Systems
 -- Institution: Thapar Institute of Engineering and Technology
 -- ============================================================
@@ -12,7 +12,7 @@ CREATE DATABASE IF NOT EXISTS placement_db
 USE placement_db;
 
 -- ============================================================
--- 1. USERS TABLE — Authentication & Role Management
+-- 1. USERS TABLE: Authentication & Role Management
 -- ============================================================
 CREATE TABLE IF NOT EXISTS users (
     id          INT AUTO_INCREMENT PRIMARY KEY,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
 ) ENGINE=InnoDB;
 
 -- ============================================================
--- 2. STUDENTS TABLE — Academic Profile
+-- 2. STUDENTS TABLE: Academic Profile
 -- ============================================================
 CREATE TABLE IF NOT EXISTS students (
     id               INT AUTO_INCREMENT PRIMARY KEY,
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS students (
 ) ENGINE=InnoDB;
 
 -- ============================================================
--- 3. COMPANIES TABLE — Recruiter Info & Eligibility Criteria
+-- 3. COMPANIES TABLE: Recruiter Info & Eligibility Criteria
 -- ============================================================
 CREATE TABLE IF NOT EXISTS companies (
     id               INT AUTO_INCREMENT PRIMARY KEY,
@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS companies (
 ) ENGINE=InnoDB;
 
 -- ============================================================
--- 4. APPLICATIONS TABLE — Bridge Entity (Students ↔ Companies)
+-- 4. APPLICATIONS TABLE: Bridge Entity (Students ↔ Companies)
 --    Resolves the Many-to-Many relationship
 -- ============================================================
 CREATE TABLE IF NOT EXISTS applications (
@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS applications (
 ) ENGINE=InnoDB;
 
 -- ============================================================
--- 5. RESULTS TABLE — Final Placement Outcomes
+-- 5. RESULTS TABLE: Final Placement Outcomes
 -- ============================================================
 CREATE TABLE IF NOT EXISTS results (
     id              INT AUTO_INCREMENT PRIMARY KEY,

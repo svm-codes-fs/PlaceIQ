@@ -42,7 +42,7 @@ export function SuperColleges() {
                     <td><p className="font-medium">{c.name}</p><p className="text-xs text-muted">{c.code}</p></td>
                     <td className="num text-right">{c.students}</td>
                     <td className="num text-right">{c.placed}</td>
-                    <td className="num text-right">{c.students ? `${Math.round((c.placed / c.students) * 1000) / 10}%` : "—"}</td>
+                    <td className="num text-right">{c.students ? `${Math.round((c.placed / c.students) * 1000) / 10}%` : "-"}</td>
                     <td className="num text-right">{c.companies}</td>
                     <td className="num text-muted">{c.created_at ? new Date(c.created_at).toLocaleDateString() : ""}</td>
                   </tr>

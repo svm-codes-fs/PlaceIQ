@@ -24,7 +24,7 @@ Re-run the same command to deploy new code. The manual steps below do the same t
 
 ## Option A: one virtual machine (recommended)
 
-Any Linux VM with 2 GB RAM and Docker works (a $5–6/month droplet, Lightsail
+Any Linux VM with 2 GB RAM and Docker works (a $5-6/month droplet, Lightsail
 instance or the Oracle Cloud free tier).
 
 1. Install Docker and clone the repository.

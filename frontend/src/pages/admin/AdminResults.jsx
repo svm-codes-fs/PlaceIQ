@@ -53,7 +53,7 @@ export function AdminResults() {
         <StatCard label="Offers made" value={results.length} />
         <StatCard label="Accepted" value={accepted.length} tone="success" />
         <StatCard label="Awaiting response" value={pending} />
-        <StatCard label="Highest accepted package" value={highest != null ? `₹${highest} LPA` : "—"} />
+        <StatCard label="Highest accepted package" value={highest != null ? `₹${highest} LPA` : "-"} />
       </section>
 
       <Card flush>
@@ -91,7 +91,7 @@ export function AdminResults() {
                     </td>
                     <td className="num whitespace-nowrap text-right font-medium">₹{res.package_lpa} LPA</td>
                     <td className="num whitespace-nowrap text-muted">
-                      {res.offer_date ? new Date(res.offer_date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                      {res.offer_date ? new Date(res.offer_date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "-"}
                     </td>
                     <td><StatusBadge status={res.status} /></td>
                   </tr>

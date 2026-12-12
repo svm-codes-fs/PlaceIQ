@@ -1,5 +1,5 @@
 """
-Placement Management System — Entry Point
+PlaceIQ entry point
 
 Config is chosen by the FLASK_CONFIG env var (default: development).
 """

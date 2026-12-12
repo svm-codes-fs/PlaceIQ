@@ -32,7 +32,7 @@ export function StudentProfileModal({ student, onClose }) {
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Fact label="CGPA" value={profile.cgpa.toFixed(2)} />
             <Fact label="Backlogs" value={profile.backlogs} />
-            <Fact label="Phone" value={profile.phone || "—"} />
+            <Fact label="Phone" value={profile.phone || "-"} />
             <div className="rounded-lg border border-line px-3 py-2">
               <dt className="text-xs text-muted">Status</dt>
               <dd className="mt-1"><StatusBadge status={profile.placement_status} /></dd>
