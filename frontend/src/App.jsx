@@ -8,7 +8,6 @@ import { StudentCompanies } from "./pages/student/StudentCompanies";
 import { StudentApplications } from "./pages/student/StudentApplications";
 import { StudentProfile } from "./pages/student/StudentProfile";
 import { StudentResume } from "./pages/student/StudentResume";
-import { StudentMatches } from "./pages/student/StudentMatches";
 import { StudentInterviews } from "./pages/student/StudentInterviews";
 import { InterviewSession } from "./pages/student/InterviewSession";
 import { AdminDashboard } from "./pages/admin/AdminDashboard";
@@ -67,7 +66,7 @@ function App() {
             <Route path="/student/applications" element={<StudentApplications />} />
             <Route path="/student/profile" element={<StudentProfile />} />
             <Route path="/student/resume" element={<StudentResume />} />
-            <Route path="/student/matches" element={<StudentMatches />} />
+            <Route path="/student/matches" element={<Navigate to="/student/companies" replace />} />
             <Route path="/student/interviews" element={<StudentInterviews />} />
             <Route path="/student/interviews/:id" element={<InterviewSession />} />
             <Route path="/student/*" element={<Navigate to="/student" />} />

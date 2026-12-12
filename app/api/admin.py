@@ -14,6 +14,7 @@ from app.services.applications import allowed_transitions, timeline, transition
 from app.services.companies import create_company, eligible_students, update_company
 from app.services.imports import TEMPLATE
 from app.services.policies import list_policies, save_policy
+from app.services.resumes import resume_file_response
 from app.tasks import enqueue
 from app.tasks.jobs import import_students
 from app.tenancy import current_college_id
@@ -74,6 +75,26 @@ def admin_students():
 def admin_create_student():
     student = create_student(current_college_id(), request.get_json() or {})
     return jsonify(student_json(student)), 201
+
+
+@api_bp.route('/admin/students/<int:student_id>/profile', methods=['GET'])
+@admin_only
+def admin_student_profile(student_id):
+    """Everything the student has shared: details, skills, summary, resume and certifications."""
+    student = db.get_or_404(Student, student_id)
+    resume = student.resume
+    return jsonify({
+        **student_json(student),
+        'resume': resume.to_json() if resume else None,
+        'certifications': [c.to_json() for c in student.certifications],
+        'applications': [{'company': a.company.name, 'status': a.status} for a in student.applications],
+    })
+
+
+@api_bp.route('/admin/students/<int:student_id>/resume', methods=['GET'])
+@admin_only
+def admin_student_resume(student_id):
+    return resume_file_response(db.get_or_404(Student, student_id))
 
 
 @api_bp.route('/admin/students/<int:student_id>', methods=['PUT'])

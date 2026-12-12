@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { FileText, FileUp, Sparkles, Cpu } from "lucide-react";
+import { FileText, FileUp, Sparkles, Cpu, ExternalLink } from "lucide-react";
+import { CertificationsCard } from "@/components/profile/Certifications";
 import { api } from "@/utils/api";
 import { useNotifications } from "@/utils/notifications";
 import { Alert, Field, GhostButton, PrimaryButton, Textarea, errorMessage } from "@/components/ui/Form";
@@ -75,7 +76,7 @@ export function StudentResume() {
     <Page>
       <PageHeader
         title="Resume & skills"
-        description="Upload your resume and we pull out your skills and projects. You review them before they are used to match you with drives."
+        description="Upload your resume and we pull out your skills and projects. Your placement cell can view your full resume and certifications."
       />
 
       {message && <Alert type={message.type} items={message.items}>{message.text}</Alert>}
@@ -101,6 +102,10 @@ export function StudentResume() {
                   <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
                     <FileText className="h-4 w-4 shrink-0 text-muted" /><span className="truncate">{resume.filename}</span>
                   </p>
+                  <a href="/api/student/resume/file" target="_blank" rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand hover:text-brand-hover">
+                    View <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
                   {parsing && <span className="shrink-0 rounded bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">Reading…</span>}
                   {resume.status === "failed" && <span className="shrink-0 rounded bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">Failed</span>}
                 </div>
@@ -153,6 +158,8 @@ export function StudentResume() {
           </div>
         </Card>
       </div>
+
+      <CertificationsCard />
     </Page>
   );
 }

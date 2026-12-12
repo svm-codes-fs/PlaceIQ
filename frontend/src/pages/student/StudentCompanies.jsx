@@ -1,9 +1,17 @@
 import { useState, useEffect } from "react";
-import { Briefcase, AlertCircle, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Briefcase, AlertCircle, Lock, Sparkles } from "lucide-react";
 import { api } from "@/utils/api";
-import { Alert, PrimaryButton, errorMessage } from "@/components/ui/Form";
+import { Alert, PrimaryButton, Select, errorMessage } from "@/components/ui/Form";
 import { Avatar, Card, EmptyState, LoadingRows, Page, PageHeader, SearchInput, Tabs } from "@/components/ui/Page";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ScoreBar, SkillChips } from "@/components/ui/SkillInput";
+
+const SORTS = [
+  { value: "match", label: "Best match" },
+  { value: "date", label: "Drive date" },
+  { value: "package", label: "Highest package" },
+];
 
 const FILTERS = [
   { key: "all", label: "All drives" },
@@ -18,9 +26,14 @@ export function StudentCompanies() {
   const [filter, setFilter] = useState("all");
   const [applyingId, setApplyingId] = useState(null);
   const [message, setMessage] = useState(null);
+  const [sort, setSort] = useState("match");
+  const [hasProfile, setHasProfile] = useState(true);
 
   const load = () => api.get("/student/companies").then(setCompanies).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    api.get("/student/profile").then((p) => setHasProfile(p.skills.length > 0 || p.profile_summary.trim().length > 0)).catch(() => {});
+  }, []);
 
   const handleApply = async (company) => {
     setApplyingId(company.id);
@@ -36,26 +49,47 @@ export function StudentCompanies() {
   };
 
   const q = search.toLowerCase();
+  // Open drives you can act on come first; within that, the chosen order
+  const isOpen = (c) => c.status === "Upcoming";
+  const order = {
+    match: (a, b) => b.score - a.score,
+    date: (a, b) => String(a.visit_date || "9999").localeCompare(String(b.visit_date || "9999")),
+    package: (a, b) => b.package_lpa - a.package_lpa,
+  }[sort];
   const filtered = companies.filter((c) =>
     (c.name.toLowerCase().includes(q) || c.role_offered.toLowerCase().includes(q)) &&
     (filter === "all" ||
       (filter === "eligible" && c.is_eligible && !c.application_status) ||
       (filter === "applied" && c.application_status))
-  );
+  ).sort((a, b) => (isOpen(b) - isOpen(a)) || order(a, b));
 
   return (
     <Page>
       <PageHeader
         title="Opportunities"
-        description={`${companies.filter((c) => c.is_eligible).length} of ${companies.length} drives match your profile.`}
+        description={`${companies.filter((c) => c.is_eligible).length} of ${companies.length} drives match your profile. Each drive shows how well it fits your skills.`}
       />
 
       {message && <Alert type={message.type} items={message.items}>{message.text}</Alert>}
 
+      {!hasProfile && (
+        <div className="flex flex-col gap-3 rounded-lg border border-blue-200 bg-brand-soft px-5 py-4 sm:flex-row sm:items-center">
+          <Sparkles className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+          <p className="flex-1 text-sm text-ink">Add your skills or upload your resume to get accurate match scores.</p>
+          <Link to="/student/resume" className="text-sm font-medium text-brand hover:text-brand-hover">Set up profile</Link>
+        </div>
+      )}
+
       <Card flush>
         <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <Tabs value={filter} onChange={setFilter} options={FILTERS} />
-          <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company or role" label="Search companies" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company or role" label="Search companies" />
+            <label className="flex items-center gap-2 text-sm text-muted">
+              <span className="shrink-0">Sort</span>
+              <Select value={sort} onChange={(e) => setSort(e.target.value)} options={SORTS} aria-label="Sort drives" />
+            </label>
+          </div>
         </div>
         {loading ? (
           <LoadingRows rows={5} />
@@ -71,6 +105,7 @@ export function StudentCompanies() {
                     <p className="truncate font-medium text-ink">{company.name}</p>
                     <p className="truncate text-xs text-muted">{company.role_offered}</p>
                   </div>
+                  <div className="hidden shrink-0 sm:block"><ScoreBar score={company.score} /></div>
                   <dl className="hidden shrink-0 gap-8 text-right md:flex">
                     <Meta label="Package" value={`₹${company.package_lpa} LPA`} />
                     <Meta label="Min CGPA" value={company.min_cgpa} />
@@ -96,6 +131,26 @@ export function StudentCompanies() {
                 <p className="num mt-2 pl-12 text-xs text-muted md:hidden">
                   ₹{company.package_lpa} LPA · Min CGPA {company.min_cgpa} · Max backlogs {company.max_backlogs}
                 </p>
+
+                <div className="mt-2 sm:hidden pl-12"><ScoreBar score={company.score} /></div>
+
+                {/* How the student's skills line up with the drive */}
+                {(company.matched_skills.length > 0 || company.missing_skills.length > 0) && (
+                  <div className="mt-3 flex flex-col gap-2 sm:ml-12 md:flex-row md:gap-6">
+                    {company.matched_skills.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-medium text-muted">You have</span>
+                        <SkillChips skills={company.matched_skills} tone="matched" />
+                      </div>
+                    )}
+                    {company.missing_skills.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-medium text-muted">Skills to build</span>
+                        <SkillChips skills={company.missing_skills} tone="missing" />
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Eligible, but the drive has stopped taking applications */}
                 {company.is_eligible && !company.application_status && company.status !== "Upcoming" && (

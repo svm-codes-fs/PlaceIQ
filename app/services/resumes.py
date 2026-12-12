@@ -12,7 +12,7 @@ import os
 import re
 import uuid
 
-from flask import current_app
+from flask import abort, current_app, send_file
 from pypdf import PdfReader
 
 from app.extensions import db
@@ -52,6 +52,18 @@ def save_upload(student, upload):
     if old_path and old_path != path and os.path.exists(old_path):
         os.remove(old_path)
     return resume
+
+
+def resume_file_response(student):
+    """The student's uploaded resume PDF, shown in the browser (404 if there is none)."""
+    resume = student.resume
+    if not resume or not resume.storage_path or not os.path.exists(resume.storage_path):
+        abort(404)
+    response = send_file(resume.storage_path, mimetype='application/pdf', as_attachment=False,
+                         download_name=resume.filename or 'resume.pdf', max_age=0)
+    response.headers['Cache-Control'] = 'private, no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
 
 
 def extract_text(pdf_bytes):

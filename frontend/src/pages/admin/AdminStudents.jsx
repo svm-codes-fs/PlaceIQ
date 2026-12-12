@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Plus, Pencil, Trash2, Users, FileUp } from "lucide-react";
+import { Plus, Pencil, Trash2, Users, FileUp, FileText } from "lucide-react";
+import { StudentProfileModal } from "./StudentProfileModal";
 import { api } from "@/utils/api";
 import { Modal } from "@/components/ui/Modal";
 import { ImportStudents } from "./ImportStudents";
@@ -21,6 +22,7 @@ export function AdminStudents() {
   const [editing, setEditing] = useState(null); // null = closed, {} = new, student = edit
   const [notice, setNotice] = useState(null);
   const [importing, setImporting] = useState(false);
+  const [viewing, setViewing] = useState(null);
 
   const query = useDebounced(search);
   const load = useCallback(() => api.get(`/admin/students?page=${page}&per_page=${PER_PAGE}&q=${encodeURIComponent(query)}`)
@@ -86,7 +88,7 @@ export function AdminStudents() {
                       <div className="flex items-center gap-3">
                         <Avatar name={student.name} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-ink" title={student.name}>{student.name}</p>
+                          <button type="button" onClick={() => setViewing(student)} className="block max-w-full truncate text-left font-medium text-ink hover:text-brand hover:underline" title={`View ${student.name}'s profile`}>{student.name}</button>
                           <p className="truncate text-xs text-muted" title={student.email}>{student.email}</p>
                         </div>
                       </div>
@@ -98,6 +100,9 @@ export function AdminStudents() {
                     <td><StatusBadge status={student.placement_status} /></td>
                     <td>
                       <div className="flex justify-end gap-1">
+                        <IconButton onClick={() => setViewing(student)} aria-label={`View ${student.name}'s profile and resume`} title="Profile and resume">
+                          <FileText className="h-4 w-4" />
+                        </IconButton>
                         <IconButton onClick={() => setEditing(student)} aria-label={`Edit ${student.name}`} title="Edit">
                           <Pencil className="h-4 w-4" />
                         </IconButton>
@@ -120,6 +125,8 @@ export function AdminStudents() {
         onClose={() => setImporting(false)}
         onImported={(job) => { setNotice({ type: "success", text: `Imported ${job.created_count} students from ${job.filename}.` }); load(); }}
       />
+
+      <StudentProfileModal student={viewing} onClose={() => setViewing(null)} />
 
       <StudentForm
         student={editing}

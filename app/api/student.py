@@ -4,11 +4,14 @@ from flask_jwt_extended import current_user
 from app.api import api_bp
 from app.api.serializers import application_json, company_json, student_json
 from app.extensions import db
-from app.models import Application, Company, InterviewSession
+from app.models import Application, Certification, Company, InterviewSession
 from app.security import roles_required
 from app.services.accounts import update_student
 from app.services.applications import allowed_transitions, apply_to_company, timeline, transition
+from app.services.certifications import add_certification
+from app.services.matching import company_text, ensure_embeddings, score_pair, student_text
 from app.services.policies import PolicyEvaluator
+from app.services.resumes import resume_file_response
 
 
 def _student():
@@ -50,11 +53,17 @@ def student_companies():
     statuses = {a.company_id: a.status for a in student.applications}
     evaluator = PolicyEvaluator(student)
 
+    companies = Company.query.order_by(Company.visit_date).all()
+    # Match score and skill gaps for every drive (this replaces the separate job-matches page)
+    ensure_embeddings(companies, company_text)
+    ensure_embeddings([student], student_text)
+
     result = []
-    for c in Company.query.order_by(Company.visit_date).all():
+    for c in companies:
         failures = evaluator.failures(c)
         result.append({
             **company_json(c),
+            **score_pair(student, c),
             'is_eligible': not failures,
             'ineligibility_reasons': failures,
             'application_status': statuses.get(c.id),
@@ -107,3 +116,31 @@ def student_profile():
         update_student(student, request.get_json() or {}, academic=False)
         return jsonify({'message': 'Profile updated successfully.', 'profile': student_json(student)})
     return jsonify(student_json(student))
+
+
+@api_bp.route('/student/certifications', methods=['GET'])
+@roles_required('student')
+def student_certifications():
+    return jsonify([c.to_json() for c in _student().certifications])
+
+
+@api_bp.route('/student/certifications', methods=['POST'])
+@roles_required('student')
+def student_add_certification():
+    cert = add_certification(_student(), request.get_json() or {})
+    return jsonify({'message': f'Added {cert.name}.', 'certification': cert.to_json()}), 201
+
+
+@api_bp.route('/student/certifications/<int:cert_id>', methods=['DELETE'])
+@roles_required('student')
+def student_delete_certification(cert_id):
+    cert = Certification.query.filter_by(id=cert_id, student_id=_student().id).first_or_404()
+    db.session.delete(cert)
+    db.session.commit()
+    return jsonify({'message': f'Removed {cert.name}.'})
+
+
+@api_bp.route('/student/resume/file', methods=['GET'])
+@roles_required('student')
+def student_resume_file():
+    return resume_file_response(_student())

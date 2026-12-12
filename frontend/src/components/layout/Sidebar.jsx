@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Users, Briefcase, FileText, Trophy, BarChart3, User, LogOut, Building2, ShieldCheck,
-  Sparkles, ScrollText, MessagesSquare, GraduationCap,
+  ScrollText, MessagesSquare, GraduationCap,
 } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { HOME } from "@/utils/api";
@@ -12,7 +12,6 @@ const NAV_SECTIONS = {
     {
       title: "Placement",
       items: [
-        { name: "Job matches", path: "/student/matches", icon: Sparkles },
         { name: "Opportunities", path: "/student/companies", icon: Briefcase },
         { name: "Applications", path: "/student/applications", icon: FileText },
         { name: "Mock interviews", path: "/student/interviews", icon: MessagesSquare },

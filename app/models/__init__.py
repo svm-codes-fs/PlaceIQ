@@ -3,6 +3,7 @@ SQLAlchemy Models. Schema changes go through Alembic migrations (migrations/).
 """
 from app.extensions import db
 from app.models.application import APPLICATION_STATUSES, Application
+from app.models.certification import Certification
 from app.models.college import College, TenantScoped
 from app.models.company import DRIVE_STATUSES, Company
 from app.models.interview import ROUND_TYPES, InterviewQuestion, InterviewSession
@@ -21,4 +22,4 @@ Company.applicant_count = db.column_property(
 __all__ = ['College', 'TenantScoped', 'User', 'ROLES', 'Student', 'BRANCHES',
            'Company', 'DRIVE_STATUSES', 'Application', 'APPLICATION_STATUSES',
            'PlacementPolicy', 'ApplicationEvent', 'RULE_TYPES', 'Notification', 'ImportJob', 'Resume',
-           'InterviewSession', 'InterviewQuestion', 'ROUND_TYPES']
+           'InterviewSession', 'InterviewQuestion', 'ROUND_TYPES', 'Certification']
