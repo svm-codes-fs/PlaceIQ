@@ -87,7 +87,7 @@ export function StudentCompanies() {
             <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company or role" label="Search companies" />
             <label className="flex items-center gap-2 text-sm text-muted">
               <span className="shrink-0">Sort</span>
-              <Select value={sort} onChange={(e) => setSort(e.target.value)} options={SORTS} aria-label="Sort drives" />
+              <Select value={sort} onChange={(e) => setSort(e.target.value)} options={SORTS} aria-label="Sort drives" className="min-w-[10.5rem]" />
             </label>
           </div>
         </div>
