@@ -13,9 +13,9 @@ const STATUSES = ["Upcoming", "Ongoing", "Completed"];
 
 // What each drive status means for students (shown in the drive form)
 const STATUS_OPTIONS = [
-  { value: "Upcoming", label: "Upcoming · open for applications" },
-  { value: "Ongoing", label: "Ongoing · applications closed" },
-  { value: "Completed", label: "Completed · drive finished" },
+  { value: "Upcoming", label: "Upcoming (open)" },
+  { value: "Ongoing", label: "Ongoing (closed)" },
+  { value: "Completed", label: "Completed" },
 ];
 const STATUS_HINTS = {
   Upcoming: "Eligible students can apply until you change the status.",
