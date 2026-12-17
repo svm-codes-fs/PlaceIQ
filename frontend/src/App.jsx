@@ -50,7 +50,7 @@ function App() {
   }, []);
 
   if (loading) {
-    return <div className="flex h-screen w-screen items-center justify-center bg-canvas text-sm text-muted">Loading…</div>;
+    return <div className="flex h-svh w-full items-center justify-center bg-canvas text-sm text-muted">Loading…</div>;
   }
 
   const home = user ? HOME[user.role] : "/login";

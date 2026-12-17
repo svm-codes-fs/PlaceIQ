@@ -62,11 +62,12 @@ export function Alert({ type = "error", children, items }) {
 
 const buttonBase =
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium " +
-  "transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.97] " +
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
 
 export function PrimaryButton({ className, children, ...props }) {
   return (
-    <button className={cn(buttonBase, "bg-brand text-white shadow-card hover:bg-brand-hover", className)} {...props}>
+    <button className={cn(buttonBase, "bg-brand text-white shadow-brand hover:bg-brand-hover", className)} {...props}>
       {children}
     </button>
   );
@@ -101,7 +102,7 @@ export function IconButton({ className, danger = false, children, ...props }) {
   return (
     <button
       className={cn(
-        "inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors",
+        "inline-flex h-9 w-9 items-center justify-center rounded-md text-muted transition-colors",
         danger ? "hover:bg-danger-soft hover:text-danger" : "hover:bg-slate-100 hover:text-ink",
         className
       )}

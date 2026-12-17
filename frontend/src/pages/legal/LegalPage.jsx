@@ -18,7 +18,7 @@ function useLegal() {
 function LegalShell({ title, updated, children }) {
   useEffect(() => { document.title = `${title} · PlaceIQ`; return () => { document.title = "PlaceIQ"; }; }, [title]);
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-svh bg-canvas">
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-ink">

@@ -9,9 +9,9 @@ const fieldBox =
   "transition-[border-color,box-shadow] duration-200 focus:border-brand focus:ring-4 focus:ring-brand/10";
 
 const floatLabel =
-  "pointer-events-none absolute top-2 text-[11px] font-medium text-muted transition-all duration-200 " +
+  "pointer-events-none absolute top-2 text-2xs font-medium text-muted transition-all duration-200 " +
   "peer-placeholder-shown:top-[18px] peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal " +
-  "peer-focus:top-2 peer-focus:text-[11px] peer-focus:font-medium peer-focus:text-brand";
+  "peer-focus:top-2 peer-focus:text-2xs peer-focus:font-medium peer-focus:text-brand";
 
 // Gradient line that grows from the left while the field is focused
 function FocusLine() {
@@ -34,8 +34,11 @@ function PulseIcon({ icon: Icon, pulse }) {
   );
 }
 
-export function FloatingInput({ id, label, icon, type = "text", value, onChange, hint, className, children, ...props }) {
+export function FloatingInput({ id, label, icon, type = "text", value, onChange, hint, validate, className, children, ...props }) {
   const [show, setShow] = useState(false);
+  // Inline check: shown once the user leaves the field, then updates live as they fix it
+  const [touched, setTouched] = useState(false);
+  const problem = touched && validate && value ? validate(value) : null;
   const [caps, setCaps] = useState(false);
   const [pulse, setPulse] = useState(0);
   const isPassword = type === "password";
@@ -57,7 +60,9 @@ export function FloatingInput({ id, label, icon, type = "text", value, onChange,
           onChange={handleChange}
           onKeyDown={checkCaps}
           onKeyUp={checkCaps}
-          onBlur={() => setCaps(false)}
+          onBlur={() => { setCaps(false); setTouched(true); }}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? `${id}-problem` : undefined}
           placeholder=" "
           className={cn(fieldBox, icon ? "pl-10" : "pl-3.5", isPassword ? "pr-11" : "pr-3.5")}
           {...props}
@@ -98,6 +103,19 @@ export function FloatingInput({ id, label, icon, type = "text", value, onChange,
           </motion.p>
         )}
       </AnimatePresence>
+      <AnimatePresence initial={false}>
+        {problem && (
+          <motion.p
+            id={`${id}-problem`}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden pt-1.5 text-xs font-medium text-danger"
+          >
+            {problem}
+          </motion.p>
+        )}
+      </AnimatePresence>
       {hint && <p className="pt-1.5 text-xs text-muted">{hint}</p>}
       {children}
     </div>
@@ -114,7 +132,7 @@ export function FloatingSelect({ id, label, icon, options, className, ...props }
           return <option key={value} value={value}>{text}</option>;
         })}
       </select>
-      <label htmlFor={id} className={cn("pointer-events-none absolute top-2 text-[11px] font-medium text-muted group-focus-within:text-brand", icon ? "left-10" : "left-3.5")}>{label}</label>
+      <label htmlFor={id} className={cn("pointer-events-none absolute top-2 text-2xs font-medium text-muted group-focus-within:text-brand", icon ? "left-10" : "left-3.5")}>{label}</label>
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
       <FocusLine />
     </div>

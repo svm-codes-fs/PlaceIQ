@@ -144,7 +144,7 @@ function AnimatedTitle({ text }) {
 export function AuthShell({ children, wide = false }) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen bg-white">
+      <div className="flex min-h-svh bg-white">
         <aside className="relative hidden w-[52%] max-w-[760px] shrink-0 flex-col justify-between overflow-hidden border-r border-line bg-canvas p-12 lg:flex xl:p-16">
           <Brand />
           <div>
@@ -203,7 +203,7 @@ function ProductPreview() {
           </div>
           <div className="text-right">
             <p className="num text-sm font-semibold text-ink">76%</p>
-            <p className="text-[10px] text-muted">match</p>
+            <p className="text-2xs text-muted">match</p>
           </div>
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
@@ -212,10 +212,10 @@ function ProductPreview() {
         <div className="mt-3 flex flex-wrap gap-1.5">
           {["Data Structures", "System Design", "C++"].map((s, i) => (
             <motion.span key={s} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.8 + i * 0.08 }}
-              className="rounded-md bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700">{s}</motion.span>
+              className="rounded-md bg-green-50 px-2 py-0.5 text-2xs font-medium text-green-700">{s}</motion.span>
           ))}
           <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.05 }}
-            className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">Azure · to build</motion.span>
+            className="rounded-md bg-amber-50 px-2 py-0.5 text-2xs font-medium text-amber-800">Azure · to build</motion.span>
         </div>
       </Floating>
 
@@ -239,7 +239,7 @@ function ProductPreview() {
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink">Amazon drive opens 29 Dec</p>
           <p className="text-xs text-muted">SDE-1 · CGPA 7.5 and above · CSE, ECE</p>
-          <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700">
+          <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-green-50 px-2 py-0.5 text-2xs font-medium text-green-700">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-70" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-600" />

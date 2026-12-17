@@ -2,9 +2,12 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, AlertCircle, Lock, Sparkles } from "lucide-react";
 import { api } from "@/utils/api";
-import { Alert, PrimaryButton, Select, errorMessage } from "@/components/ui/Form";
+import { Alert, Select, errorMessage } from "@/components/ui/Form";
 import { Avatar, Card, EmptyState, LoadingRows, Page, PageHeader, SearchInput, Tabs } from "@/components/ui/Page";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useToast } from "@/components/ui/Toast";
+import { fuzzyMatch, shortDate, whenInWords } from "@/utils/format";
+import { motion } from "framer-motion";
 import { ScoreBar, SkillChips } from "@/components/ui/SkillInput";
 
 const SORTS = [
@@ -35,14 +38,22 @@ export function StudentCompanies() {
     api.get("/student/profile").then((p) => setHasProfile(p.skills.length > 0 || p.profile_summary.trim().length > 0)).catch(() => {});
   }, []);
 
+  const toast = useToast();
+  const [justApplied, setJustApplied] = useState(null);
+
+  // Optimistic: the row shows "Applied" at once (well under 400 ms) and rolls back if the server says no
   const handleApply = async (company) => {
     setApplyingId(company.id);
     setMessage(null);
+    setJustApplied(company.id);
+    setCompanies((list) => list.map((c) => (c.id === company.id ? { ...c, application_status: "Applied" } : c)));
     try {
       const data = await api.post(`/student/apply/${company.id}`);
-      setMessage({ type: "success", text: data.message });
-      await load();
+      toast(data.message);
+      load();
     } catch (err) {
+      setJustApplied(null);
+      setCompanies((list) => list.map((c) => (c.id === company.id ? { ...c, application_status: null } : c)));
       setMessage({ type: "error", ...errorMessage(err) });
     }
     setApplyingId(null);
@@ -57,7 +68,7 @@ export function StudentCompanies() {
     package: (a, b) => b.package_lpa - a.package_lpa,
   }[sort];
   const filtered = companies.filter((c) =>
-    (c.name.toLowerCase().includes(q) || c.role_offered.toLowerCase().includes(q)) &&
+    fuzzyMatch(q, c.name, c.role_offered) &&
     (filter === "all" ||
       (filter === "eligible" && c.is_eligible && !c.application_status) ||
       (filter === "applied" && c.application_status))
@@ -110,11 +121,24 @@ export function StudentCompanies() {
                     <Meta label="Package" value={`₹${company.package_lpa} LPA`} />
                     <Meta label="Min CGPA" value={company.min_cgpa} />
                     <Meta label="Max backlogs" value={company.max_backlogs} />
-                    <Meta label="Drive date" value={company.visit_date ? new Date(company.visit_date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "TBA"} />
+                    <Meta label="Drive date" value={shortDate(company.visit_date)} />
                   </dl>
                   <div className="flex w-28 shrink-0 justify-end">
                     {company.application_status ? (
-                      <StatusBadge status={company.application_status} />
+                      // Pulse once to confirm the application went through
+                      <motion.span
+                        key={justApplied === company.id ? "pulse" : "still"}
+                        className="relative inline-flex rounded-md"
+                        initial={justApplied === company.id ? { scale: 0.85 } : false}
+                        animate={{ scale: [0.85, 1.12, 1] }}
+                        transition={{ duration: 0.45, ease: "easeOut" }}
+                      >
+                        {justApplied === company.id && (
+                          <motion.span className="absolute inset-0 rounded-md ring-2 ring-brand" aria-hidden="true"
+                            initial={{ opacity: 0.6, scale: 1 }} animate={{ opacity: 0, scale: 1.6 }} transition={{ duration: 0.7 }} />
+                        )}
+                        <StatusBadge status={company.application_status} />
+                      </motion.span>
                     ) : !company.is_eligible ? (
                       <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-muted">Ineligible</span>
                     ) : company.status !== "Upcoming" ? (
@@ -122,15 +146,20 @@ export function StudentCompanies() {
                         <Lock className="h-3 w-3" aria-hidden="true" /> Closed
                       </span>
                     ) : (
-                      <PrimaryButton onClick={() => handleApply(company)} disabled={applyingId === company.id}>
-                        {applyingId === company.id ? "Applying…" : "Apply"}
-                      </PrimaryButton>
+                      // Many drives per screen: Apply is a quiet outline button, not a row of loud primaries
+                      <button onClick={() => handleApply(company)} disabled={applyingId === company.id}
+                        className="inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-md border border-brand/40 px-4 text-sm font-semibold text-brand transition-[background-color,transform] hover:bg-brand-soft active:scale-[0.97] disabled:opacity-60">
+                        Apply
+                      </button>
                     )}
                   </div>
                 </div>
                 <p className="num mt-2 pl-12 text-xs text-muted xl:hidden">
                   ₹{company.package_lpa} LPA · Min CGPA {company.min_cgpa} · Max backlogs {company.max_backlogs}
                 </p>
+                {company.status === "Upcoming" && company.visit_date && !company.application_status && company.is_eligible && (
+                  <p className="mt-2 pl-12 text-xs font-medium text-brand">Drive {whenInWords(company.visit_date).toLowerCase()}</p>
+                )}
 
                 {/* How the student's skills line up with the drive */}
                 {(company.matched_skills.length > 0 || company.missing_skills.length > 0) && (

@@ -81,25 +81,30 @@ export function Register({ onLogin }) {
                 <FloatingInput id="reg-roll" label="Roll number" icon={Hash} required value={form.roll_no} onChange={set("roll_no")} />
               </motion.div>
               <motion.div variants={item}>
-                <FloatingInput id="reg-username" label="Username" icon={UserRound} required value={form.username} onChange={set("username")} autoComplete="username" />
+                <FloatingInput id="reg-username" label="Username" icon={UserRound} required value={form.username} onChange={set("username")} autoComplete="username"
+                  validate={(v) => (/^[a-zA-Z0-9_.-]{3,}$/.test(v) ? null : "Use 3+ letters or numbers, no spaces")} />
               </motion.div>
               <motion.div variants={item}>
-                <FloatingInput id="reg-email" label="Email" icon={AtSign} type="email" required value={form.email} onChange={set("email")} autoComplete="email" />
+                <FloatingInput id="reg-email" label="Email" icon={AtSign} type="email" required value={form.email} onChange={set("email")} autoComplete="email"
+                  validate={(v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : "That doesn't look like an email address")} />
               </motion.div>
               <motion.div variants={item}>
                 <FloatingInput id="reg-password" label="Password (8+ characters)" icon={KeyRound} type="password" required minLength={8}
-                  value={form.password} onChange={set("password")} autoComplete="new-password">
+                  value={form.password} onChange={set("password")} autoComplete="new-password"
+                  validate={(v) => (v.length >= 8 ? null : `${8 - v.length} more character${v.length === 7 ? "" : "s"} needed`)}>
                   <PasswordStrength value={form.password} />
                 </FloatingInput>
               </motion.div>
               <motion.div variants={item}>
-                <FloatingInput id="reg-phone" label="Phone (optional)" icon={Phone} value={form.phone} onChange={set("phone")} autoComplete="tel" />
+                <FloatingInput id="reg-phone" label="Phone (optional)" icon={Phone} value={form.phone} onChange={set("phone")} autoComplete="tel" inputMode="tel"
+                  validate={(v) => (v.replace(/\D/g, "").length >= 10 ? null : "Enter a 10-digit number")} />
               </motion.div>
               <motion.div variants={item}>
                 <FloatingSelect id="reg-branch" label="Branch" icon={BookOpen} value={form.branch} onChange={set("branch")} options={BRANCHES} />
               </motion.div>
               <motion.div variants={item} className="grid grid-cols-2 gap-3">
-                <FloatingInput id="reg-cgpa" label="CGPA" type="number" step="0.01" min="0" max="10" required value={form.cgpa} onChange={set("cgpa")} />
+                <FloatingInput id="reg-cgpa" label="CGPA" type="number" step="0.01" min="0" max="10" required value={form.cgpa} onChange={set("cgpa")} inputMode="decimal"
+                  validate={(v) => (Number(v) >= 0 && Number(v) <= 10 ? null : "Between 0 and 10")} />
                 <FloatingInput id="reg-backlogs" label="Backlogs" type="number" min="0" required value={form.backlogs} onChange={set("backlogs")} />
               </motion.div>
             </motion.div>

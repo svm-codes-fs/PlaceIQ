@@ -17,7 +17,7 @@ export function AppLayout({ user, onLogout }) {
   return (
     <NotificationsProvider user={user}>
       {/* Phones scroll the page itself; desktop keeps the sidebar fixed and scrolls the main area */}
-      <div className="flex min-h-screen bg-canvas lg:h-screen lg:overflow-hidden">
+      <div className="flex min-h-svh bg-canvas lg:h-dvh lg:overflow-hidden">
         {/* Desktop sidebar */}
         <div className="hidden lg:flex lg:shrink-0">
           <Sidebar user={user} onLogout={onLogout} />

@@ -34,6 +34,10 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  /* Nothing on a page should scroll sideways; wide tables scroll inside their own box */
+  html, body {
+    overflow-x: clip;
+  }
   body {
     @apply bg-canvas text-ink antialiased font-sans text-sm;
     font-feature-settings: "cv11", "ss01";
@@ -47,6 +51,13 @@
   ::selection {
     @apply bg-brand/15;
   }
+}
+
+/* Theme switch: the browser's view transition is animated by ThemeToggle (circle wipe) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @layer components {
@@ -67,8 +78,12 @@
   .table-base tbody tr {
     @apply transition-colors hover:bg-slate-50/60;
   }
+  /* Numbers line up in columns, and 0 is slashed so it never reads as O (roll numbers, CGPA) */
   .num {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+  .font-mono {
+    font-variant-numeric: slashed-zero;
   }
 }
 

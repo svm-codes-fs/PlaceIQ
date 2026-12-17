@@ -23,11 +23,15 @@ export default {
         danger: { DEFAULT: 'rgb(var(--c-danger) / <alpha-value>)', soft: 'rgb(var(--c-danger-soft) / <alpha-value>)' },
       },
       boxShadow: {
-        card: '0 1px 2px rgba(16, 24, 40, 0.04)',
-        pop: '0 12px 32px -8px rgba(16, 24, 40, 0.18)',
+        // Shadows tinted with the page's own navy, never flat grey
+        card: '0 1px 2px rgba(15, 23, 42, 0.05)',
+        pop: '0 16px 40px -12px rgba(15, 23, 42, 0.28)',
+        // Coloured buttons cast a shadow in their own colour
+        brand: '0 1px 2px rgba(37, 99, 235, 0.30), 0 6px 16px -6px rgba(37, 99, 235, 0.55)',
       },
       fontSize: {
-        '2xs': ['0.6875rem', { lineHeight: '1rem' }],
+        // Smallest text in the app: 12px (nothing thinner or smaller is readable on phones)
+        '2xs': ['0.75rem', { lineHeight: '1rem' }],
       },
     },
   },

@@ -1,3 +1,4 @@
+import { Odometer } from "./Odometer";
 // Page-level building blocks: headers, cards, stat tiles, empty and loading states.
 import { Search } from "lucide-react";
 import { cn } from "@/utils/cn";
@@ -48,7 +49,9 @@ export function StatCard({ label, value, hint, chip, icon: Icon, tone = "default
     <div className="rounded-xl border border-line bg-white p-5 shadow-card">
       <p className="truncate text-sm font-medium text-muted" title={label}>{label}</p>
       <div className="mt-2 flex items-center justify-between gap-3">
-        <p className="num text-2xl font-bold tracking-tight text-ink sm:text-3xl">{value}</p>
+        <p className="num text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          {typeof value === "number" || /^[\d.,%₹]+$/.test(String(value)) ? <Odometer value={value} /> : value}
+        </p>
         {Icon && (
           <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", tones[tone])}>
             <Icon className="h-5 w-5" />
