@@ -159,7 +159,7 @@ export function AuthShell({ children, wide = false }) {
             </motion.p>
             <ProductPreview />
           </div>
-          <p className="text-xs text-muted">PlaceIQ · Built for college placement cells</p>
+          <p className="text-xs text-muted">PlaceIQ · Built for college placement cells · Preview shows sample data</p>
         </aside>
         <main className={`flex flex-1 flex-col px-5 py-10 sm:px-10 ${wide ? "" : "justify-center"}`}>
           <div className="mb-10 lg:hidden"><Brand /></div>
@@ -167,6 +167,10 @@ export function AuthShell({ children, wide = false }) {
             className="flex flex-1 items-start justify-center lg:items-center">
             {children}
           </motion.div>
+          <nav className="mt-10 flex justify-center gap-4 text-xs text-muted" aria-label="Legal">
+            <Link to="/privacy" className="hover:text-ink">Privacy policy</Link>
+            <Link to="/terms" className="hover:text-ink">Terms of use</Link>
+          </nav>
         </main>
       </div>
     </MotionConfig>

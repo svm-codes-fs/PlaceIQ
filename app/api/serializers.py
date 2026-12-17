@@ -28,6 +28,7 @@ def student_json(s):
         'cgpa': float(s.cgpa),
         'backlogs': s.backlogs,
         'placement_status': s.placement_status,
+        'academic_verified': s.academic_verified,
         'skills': s.skills or [],
         'profile_summary': s.profile_summary or '',
     }

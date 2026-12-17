@@ -4,7 +4,7 @@ from flask_jwt_extended import current_user
 
 from app.api import api_bp
 from app.api.serializers import company_json, student_json
-from app.extensions import db
+from app.extensions import db, limiter
 from app.models import Company
 from app.security import roles_required
 from app.services import ai, embeddings
@@ -43,6 +43,7 @@ def get_resume():
 
 @api_bp.route('/student/resume', methods=['POST'])
 @roles_required('student')
+@limiter.limit('20 per hour')
 def upload_resume():
     upload = request.files.get('file')
     if not upload:

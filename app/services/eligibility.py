@@ -9,6 +9,8 @@ explain *why* a student can't apply (extended into the policy engine in Phase 2)
 def eligibility_failures(student, company):
     """Return a list of human-readable reasons the student is not eligible."""
     failures = []
+    if not student.academic_verified:
+        failures.append('Your CGPA and backlogs have not been verified by the placement cell yet.')
     if student.cgpa < company.min_cgpa:
         failures.append(f'CGPA {student.cgpa} is below the cutoff of {company.min_cgpa}.')
     if student.backlogs > company.max_backlogs:

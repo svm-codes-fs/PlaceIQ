@@ -35,5 +35,26 @@ def _not_found(_e):
     return jsonify({'error': 'Not found'}), 404
 
 
+@api_bp.errorhandler(405)
+def _method_not_allowed(_e):
+    return jsonify({'error': 'Method not allowed'}), 405
+
+
+@api_bp.errorhandler(413)
+def _too_large(_e):
+    return jsonify({'error': 'That file is too large.'}), 413
+
+
+@api_bp.errorhandler(429)
+def _rate_limited(_e):
+    return jsonify({'error': 'Too many attempts. Please wait a few minutes and try again.'}), 429
+
+
+@api_bp.errorhandler(500)
+def _server_error(_e):
+    # Never send stack traces or internal details to the browser
+    return jsonify({'error': 'Something went wrong on our side. Please try again.'}), 500
+
+
 # Register routes on api_bp
 from app.api import auth, student, admin, superadmin, notifications, profile, interviews  # noqa: E402,F401

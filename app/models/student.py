@@ -18,6 +18,9 @@ class Student(TenantScoped, db.Model):
     branch = db.Column(db.Enum(*BRANCHES, name='branch'), nullable=False)
     cgpa = db.Column(db.Numeric(4, 2), nullable=False)
     backlogs = db.Column(db.Integer, nullable=False, default=0)
+    # False when the student typed their own CGPA/backlogs at sign-up and the placement cell
+    # hasn't confirmed them yet. Unverified students can't apply (see eligibility.py).
+    academic_verified = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     placement_status = db.Column(db.Enum('Unplaced', 'Placed', name='placement_status'),
                                  nullable=False, default='Unplaced')
     # Profile used for job matching: confirmed by the student after resume parsing

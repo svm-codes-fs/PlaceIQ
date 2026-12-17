@@ -27,10 +27,13 @@ export function Register({ onLogin }) {
   const [error, setError] = useState(null);
   const [failures, setFailures] = useState(0);
   const [state, setState] = useState("idle"); // idle | loading | success
+  const [accepted, setAccepted] = useState(false);
+  const [demo, setDemo] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     api.get("/colleges").then(setColleges).catch(() => setColleges([]));
+    api.get("/auth/demo").then((d) => setDemo(!!d.enabled)).catch(() => {});
   }, []);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -40,7 +43,7 @@ export function Register({ onLogin }) {
     setState("loading");
     setError(null);
     try {
-      const data = await api.post("/auth/register", { ...form, college_id: Number(form.college_id) });
+      const data = await api.post("/auth/register", { ...form, college_id: Number(form.college_id), accept_terms: accepted });
       setState("success");
       setTimeout(() => {
         onLogin(data.user);
@@ -100,6 +103,23 @@ export function Register({ onLogin }) {
                 <FloatingInput id="reg-backlogs" label="Backlogs" type="number" min="0" required value={form.backlogs} onChange={set("backlogs")} />
               </motion.div>
             </motion.div>
+
+            {demo && (
+              <p className="mt-6 rounded-lg border border-amber-200 bg-warning-soft px-4 py-3 text-sm text-warning">
+                This is a public demo: anyone with the demo logins can see what you enter. Please use made-up details, not your real data.
+              </p>
+            )}
+
+            {/* Consent must be a clear action: unticked by default, and the server checks it too */}
+            <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm text-muted">
+              <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-brand focus:ring-brand" />
+              <span>
+                I agree to the <Link to="/privacy" target="_blank" className="font-medium text-brand hover:text-brand-hover">privacy policy</Link> and{" "}
+                <Link to="/terms" target="_blank" className="font-medium text-brand hover:text-brand-hover">terms of use</Link>, and to my
+                college's placement cell using these details for campus placements. I am 18 or older, or my parent or guardian agrees.
+              </span>
+            </label>
 
             <div className="mt-6 sm:max-w-xs">
               <SubmitButton state={state} loadingText="Creating account…" successText="Account created">Create account</SubmitButton>

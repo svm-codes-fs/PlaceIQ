@@ -18,6 +18,8 @@ import { AdminResults } from "./pages/admin/AdminResults";
 import { AdminReports } from "./pages/admin/AdminReports";
 import { AdminPolicies } from "./pages/admin/AdminPolicies";
 import { SuperColleges } from "./pages/super/SuperColleges";
+import { PrivacyPolicy, TermsOfUse } from "./pages/legal/LegalPage";
+import { AccountPage } from "./components/account/AccountCards";
 import { api, HOME } from "./utils/api";
 
 // Only lets users with the given role through; others go to their own home page
@@ -58,6 +60,8 @@ function App() {
       <Routes>
         <Route path="/login" element={user ? <Navigate to={home} /> : <Login onLogin={setUser} />} />
         <Route path="/register" element={user ? <Navigate to={home} /> : <Register onLogin={setUser} />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfUse />} />
 
         <Route element={<AppLayout user={user} onLogout={logout} />}>
           <Route element={<RequireRole user={user} role="student" />}>
@@ -80,11 +84,13 @@ function App() {
             <Route path="/admin/results" element={<AdminResults />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/policies" element={<AdminPolicies />} />
+            <Route path="/admin/account" element={<AccountPage />} />
             <Route path="/admin/*" element={<Navigate to="/admin" />} />
           </Route>
 
           <Route element={<RequireRole user={user} role="super_admin" />}>
             <Route path="/super" element={<SuperColleges />} />
+            <Route path="/super/account" element={<AccountPage />} />
             <Route path="/super/*" element={<Navigate to="/super" />} />
           </Route>
         </Route>

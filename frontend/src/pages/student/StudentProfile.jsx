@@ -3,6 +3,8 @@ import { api } from "@/utils/api";
 import { Alert, Field, PrimaryButton, TextInput } from "@/components/ui/Form";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Avatar, Card, LoadingRows, Page, PageHeader } from "@/components/ui/Page";
+import { ChangePasswordCard, PolicyLinksCard, YourDataCard } from "@/components/account/AccountCards";
+import { Clock } from "lucide-react";
 
 export function StudentProfile() {
   const [profile, setProfile] = useState(null);
@@ -44,6 +46,13 @@ export function StudentProfile() {
     <Page className="max-w-5xl">
       <PageHeader title="Profile" description="Your academic record decides which drives you can apply to." />
 
+      {!profile.academic_verified && (
+        <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-warning-soft px-5 py-4 text-sm text-warning">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p>Your placement cell hasn't verified your CGPA and backlogs yet. You can apply to drives once they do.</p>
+        </div>
+      )}
+
       <div className="grid gap-6 md:grid-cols-3">
         <Card className="md:col-span-1" title="Academic record" description="Maintained by your placement cell">
           <div className="mb-5 flex items-center gap-3">
@@ -79,6 +88,14 @@ export function StudentProfile() {
             </div>
           </form>
         </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ChangePasswordCard />
+        <div className="space-y-6">
+          <YourDataCard />
+          <PolicyLinksCard />
+        </div>
       </div>
     </Page>
   );

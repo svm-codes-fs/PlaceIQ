@@ -59,7 +59,7 @@ def test_register_creates_student_in_chosen_college(app, make_client, dit_admin,
     res = client.post('/api/auth/register', csrf=False, json={
         'college_id': dit['id'], 'username': 'newbie', 'email': 'newbie@example.com',
         'password': 'longenough', 'name': 'New Student', 'roll_no': 'DIT9999',
-        'branch': 'CSE', 'cgpa': '8.2', 'backlogs': '0',
+        'branch': 'CSE', 'cgpa': '8.2', 'backlogs': '0', 'accept_terms': True,
     })
     assert res.status_code == 201
     # Registration signs the student in

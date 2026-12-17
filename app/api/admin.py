@@ -1,5 +1,7 @@
 """College admin endpoints. Every query here is limited to the admin's college by app/tenancy.py."""
-from flask import Response, jsonify, request
+import os
+
+from flask import Response, current_app, jsonify, request
 from flask_jwt_extended import current_user
 from sqlalchemy.orm import contains_eager, joinedload, selectinload
 
@@ -9,7 +11,7 @@ from app.extensions import db
 from app.models import Application, Company, ImportJob, Student
 from app.security import roles_required
 from app.services import reports
-from app.services.accounts import create_student, update_student
+from app.services.accounts import create_student, set_password, update_student
 from app.services.applications import allowed_transitions, timeline, transition
 from app.services.companies import create_company, eligible_students, update_company
 from app.services.imports import TEMPLATE
@@ -91,6 +93,28 @@ def admin_student_profile(student_id):
     })
 
 
+@api_bp.route('/admin/students/<int:student_id>/verify', methods=['POST'])
+@admin_only
+def admin_verify_student(student_id):
+    """Confirm a self-registered student's CGPA and backlogs so they can apply to drives."""
+    student = db.get_or_404(Student, student_id)
+    student.academic_verified = True
+    db.session.commit()
+    return jsonify({'message': f'Verified {student.name}\'s academic record.', 'student': student_json(student)})
+
+
+@api_bp.route('/admin/students/<int:student_id>/password', methods=['POST'])
+@admin_only
+def admin_reset_student_password(student_id):
+    """Set a new password for a student who forgot theirs; their open sessions are signed out."""
+    student = db.get_or_404(Student, student_id)
+    cfg = current_app.config
+    if cfg.get('PUBLIC_DEMO') and student.user.username in {a['username'] for a in cfg['PUBLIC_DEMO_ACCOUNTS']}:
+        return jsonify({'error': 'The shared demo account\'s password cannot be changed.'}), 403
+    set_password(student.user, (request.get_json() or {}).get('password'))
+    return jsonify({'message': f'New password set for {student.name}. Share it with them privately.'})
+
+
 @api_bp.route('/admin/students/<int:student_id>/resume', methods=['GET'])
 @admin_only
 def admin_student_resume(student_id):
@@ -108,8 +132,11 @@ def admin_update_student(student_id):
 @admin_only
 def admin_delete_student(student_id):
     student = db.get_or_404(Student, student_id)
+    resume_path = student.resume.storage_path if student.resume else None
     db.session.delete(student.user)  # cascades to the profile and applications
     db.session.commit()
+    if resume_path and os.path.exists(resume_path):
+        os.remove(resume_path)  # don't leave the PDF behind on disk
     return jsonify({'message': f'Deleted {student.name}.'})
 
 

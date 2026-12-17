@@ -64,7 +64,7 @@ export async function api(path, { method = "GET", body, form, retry = true } = {
 api.get = (path) => api(path);
 api.post = (path, body = {}) => api(path, { method: "POST", body });
 api.put = (path, body = {}) => api(path, { method: "PUT", body });
-api.del = (path) => api(path, { method: "DELETE" });
+api.del = (path, body) => api(path, { method: "DELETE", body });
 api.upload = (path, file, field = "file") => {
   const form = new FormData();
   form.append(field, file);

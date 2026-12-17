@@ -41,7 +41,8 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=15)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=7)
     JWT_ACCESS_COOKIE_PATH = '/api/'
-    JWT_REFRESH_COOKIE_PATH = '/api/auth/refresh'
+    # /api/auth/ (not just /refresh) so logout can revoke the refresh token too
+    JWT_REFRESH_COOKIE_PATH = '/api/auth/'
     JWT_COOKIE_SECURE = _bool('JWT_COOKIE_SECURE')  # true in production (HTTPS)
     JWT_COOKIE_SAMESITE = 'Lax'
     JWT_COOKIE_CSRF_PROTECT = True
@@ -72,6 +73,8 @@ class Config:
             'expire-offers': {'task': 'app.tasks.jobs.expire_offers', 'schedule': crontab(minute=0)},
             'interview-reminders': {'task': 'app.tasks.jobs.interview_reminders',
                                     'schedule': crontab(hour=8, minute=0)},
+            'purge-revoked-tokens': {'task': 'app.tasks.jobs.purge_revoked_tokens',
+                                     'schedule': crontab(hour=3, minute=30)},
         },
         'timezone': 'Asia/Kolkata',
     }
@@ -91,6 +94,24 @@ class Config:
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME', '')
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')
     MAIL_FROM = os.environ.get('MAIL_FROM', 'PlaceIQ <no-reply@placeiq.dev>')
+
+    # Rate limiting (Flask-Limiter). Shared through Redis when the stack runs with workers.
+    RATELIMIT_ENABLED = _bool('RATELIMIT_ENABLED', 'true')
+    RATELIMIT_STORAGE_URI = os.environ.get('RATELIMIT_STORAGE_URI') or ('memory://' if CELERY_EAGER else REDIS_URL)
+    RATELIMIT_DEFAULT = '600 per minute'
+    RATELIMIT_HEADERS_ENABLED = True
+    RATELIMIT_SWALLOW_ERRORS = True  # if Redis is down, serve requests rather than fail them
+    # Number of reverse proxies in front of Flask that set X-Forwarded-For (nginx in production)
+    PROXY_COUNT = int(os.environ.get('PROXY_COUNT', 0))
+
+    # Shown on the privacy policy and terms pages. Set these before real students use the site.
+    OPERATOR_NAME = os.environ.get('OPERATOR_NAME', '')
+    OPERATOR_ADDRESS = os.environ.get('OPERATOR_ADDRESS', '')
+    GRIEVANCE_OFFICER_NAME = os.environ.get('GRIEVANCE_OFFICER_NAME', '')
+    GRIEVANCE_OFFICER_DESIGNATION = os.environ.get('GRIEVANCE_OFFICER_DESIGNATION', '')
+    GRIEVANCE_OFFICER_EMAIL = os.environ.get('GRIEVANCE_OFFICER_EMAIL', '')
+    GRIEVANCE_OFFICER_PHONE = os.environ.get('GRIEVANCE_OFFICER_PHONE', '')
+    POLICY_VERSION = '2026-12-17'
 
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # uploads (resumes, CSV imports)
     UPLOAD_DIR = os.environ.get('UPLOAD_DIR', os.path.join(BASE_DIR, 'instance', 'uploads'))
@@ -122,6 +143,7 @@ class TestingConfig(Config):
     EMBEDDING_BACKEND = 'hash'
     ANTHROPIC_API_KEY = ''
     AI_ENABLED = False
+    RATELIMIT_STORAGE_URI = 'memory://'
 
 
 class ProductionConfig(Config):
@@ -129,6 +151,8 @@ class ProductionConfig(Config):
     DEBUG = False
     # Secure cookies need HTTPS; set JWT_COOKIE_SECURE=false only to try the stack over plain HTTP
     JWT_COOKIE_SECURE = _bool('JWT_COOKIE_SECURE', 'true')
+    # nginx sits in front of gunicorn and sets X-Forwarded-For to the real client IP
+    PROXY_COUNT = int(os.environ.get('PROXY_COUNT', 1))
 
 
 # Config mapping

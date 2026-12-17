@@ -4,10 +4,11 @@ college admin) and colleges with their first admin.
 """
 from decimal import Decimal, InvalidOperation
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
 from app.models import BRANCHES, College, Student, User
+from app.models.college import utcnow
 
 MIN_PASSWORD_LENGTH = 8
 
@@ -80,7 +81,7 @@ def validate_student_fields(data, errors, partial=False):
     return values
 
 
-def create_student(college_id, data):
+def create_student(college_id, data, self_registered=False, verified=True):
     """Create a student login and profile in the given college."""
     errors = []
     username = _clean(data, 'username')
@@ -97,9 +98,17 @@ def create_student(college_id, data):
     if errors:
         raise ValidationError(errors)
 
+    if self_registered and data.get('accept_terms') is not True:
+        errors.append('Please accept the privacy policy and terms to create an account.')
+        raise ValidationError(errors)
+
     user = User(username=username, email=email, role='student', college_id=college_id,
                 password_hash=generate_password_hash(data['password']))
-    user.student = Student(college_id=college_id, email=email, **values)
+    if self_registered:
+        from flask import current_app
+        user.consented_at = utcnow()
+        user.consent_version = current_app.config['POLICY_VERSION']
+    user.student = Student(college_id=college_id, email=email, academic_verified=verified, **values)
     db.session.add(user)
     db.session.commit()
     return user.student
@@ -119,8 +128,27 @@ def update_student(student, data, academic=True):
 
     for key, value in values.items():
         setattr(student, key, value)
+    if academic:
+        # Saved by the placement cell, so the academic record is now confirmed
+        student.academic_verified = True
     db.session.commit()
     return student
+
+
+def set_password(user, new_password, current_password=None):
+    """Change a password and end every session that was signed in with the old one."""
+    errors = []
+    if current_password is not None and not check_password_hash(user.password_hash, current_password):
+        errors.append('Your current password is not correct.')
+    _check_password(errors, new_password)
+    if current_password is not None and new_password == current_password:
+        errors.append('Choose a password different from your current one.')
+    if errors:
+        raise ValidationError(errors)
+    user.password_hash = generate_password_hash(new_password)
+    # Tokens carry this stamp (see app/security.py); older ones stop working
+    user.tokens_valid_after = utcnow()
+    db.session.commit()
 
 
 def create_college(data):

@@ -5,6 +5,7 @@ from flask_jwt_extended import current_user
 from app.api import api_bp
 from app.extensions import db
 from app.models import InterviewSession
+from app.extensions import limiter
 from app.security import roles_required
 from app.services.interviews import create_session, save_answer, session_json, submit
 
@@ -33,6 +34,7 @@ def list_interviews():
 
 
 @api_bp.route('/student/interviews', methods=['POST'])
+@limiter.limit('20 per hour')
 @student_only
 def start_interview():
     session = create_session(current_user.student, request.get_json() or {})

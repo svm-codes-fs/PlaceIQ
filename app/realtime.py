@@ -45,6 +45,9 @@ def _connect(auth=None):
         claims = decode_token(token)
     except Exception:  # expired or invalid; the client refreshes and reconnects
         return False
+    from app.security import _is_revoked
+    if _is_revoked(None, claims):
+        return False
     join_room(user_room(claims['sub']))
     if claims.get('college_id'):
         join_room(f'college:{claims["college_id"]}')

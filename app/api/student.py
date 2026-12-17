@@ -1,9 +1,11 @@
-from flask import jsonify, request
+import os
+
+from flask import current_app, jsonify, request
 from flask_jwt_extended import current_user
 
 from app.api import api_bp
 from app.api.serializers import application_json, company_json, student_json
-from app.extensions import db
+from app.extensions import db, limiter
 from app.models import Application, Certification, Company, InterviewSession
 from app.security import roles_required
 from app.services.accounts import update_student
@@ -12,6 +14,7 @@ from app.services.certifications import add_certification
 from app.services.matching import company_text, ensure_embeddings, score_pair, student_text
 from app.services.policies import PolicyEvaluator
 from app.services.resumes import resume_file_response
+from app.models.college import utcnow
 
 
 def _student():
@@ -126,6 +129,7 @@ def student_certifications():
 
 @api_bp.route('/student/certifications', methods=['POST'])
 @roles_required('student')
+@limiter.limit('30 per hour')
 def student_add_certification():
     cert = add_certification(_student(), request.get_json() or {})
     return jsonify({'message': f'Added {cert.name}.', 'certification': cert.to_json()}), 201
@@ -144,3 +148,55 @@ def student_delete_certification(cert_id):
 @roles_required('student')
 def student_resume_file():
     return resume_file_response(_student())
+
+
+@api_bp.route('/student/my-data', methods=['GET'])
+@roles_required('student')
+@limiter.limit('10 per hour')
+def student_export_data():
+    """Everything PlaceIQ holds about the signed-in student, as a JSON download (DPDP right to access)."""
+    student = _student()
+    user = current_user
+    resume = student.resume
+    data = {
+        'exported_at': utcnow().isoformat() + 'Z',
+        'account': {'username': user.username, 'email': user.email, 'role': user.role,
+                    'college': user.college.name if user.college else None,
+                    'created_at': user.created_at.isoformat() if user.created_at else None,
+                    'privacy_consent_at': user.consented_at.isoformat() if user.consented_at else None,
+                    'privacy_policy_version': user.consent_version},
+        'profile': student_json(student),
+        'resume': ({'filename': resume.filename, 'status': resume.status, 'parsed': resume.parsed,
+                    'uploaded_at': resume.created_at.isoformat()} if resume else None),
+        'certifications': [c.to_json() for c in student.certifications],
+        'applications': [{**application_json(a), 'timeline': timeline(a)} for a in student.applications],
+        'mock_interviews': [{'round_type': s.round_type, 'status': s.status, 'overall_score': s.overall_score,
+                             'created_at': s.created_at.isoformat()}
+                            for s in InterviewSession.query.filter_by(student_id=student.id).all()],
+    }
+    response = jsonify(data)
+    response.headers['Content-Disposition'] = f'attachment; filename=placeiq-my-data-{user.username}.json'
+    return response
+
+
+@api_bp.route('/student/account', methods=['DELETE'])
+@roles_required('student')
+@limiter.limit('5 per 15 minutes')
+def student_delete_account():
+    """Permanently delete the signed-in student's account and data (DPDP right to erasure)."""
+    from werkzeug.security import check_password_hash
+    user = current_user
+    cfg = current_app.config
+    if cfg.get('PUBLIC_DEMO') and user.username in {a['username'] for a in cfg['PUBLIC_DEMO_ACCOUNTS']}:
+        return jsonify({'error': 'The shared demo account cannot be deleted.'}), 403
+    if not check_password_hash(user.password_hash, (request.get_json() or {}).get('password') or ''):
+        return jsonify({'error': 'Your password is not correct.'}), 400
+    resume_path = user.student.resume.storage_path if user.student and user.student.resume else None
+    db.session.delete(user)  # cascades to the profile, resume record, applications, certifications
+    db.session.commit()
+    if resume_path and os.path.exists(resume_path):
+        os.remove(resume_path)
+    response = jsonify({'message': 'Your account and data have been deleted.'})
+    from flask_jwt_extended import unset_jwt_cookies
+    unset_jwt_cookies(response)
+    return response

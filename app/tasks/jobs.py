@@ -187,3 +187,13 @@ def score_interview(session_id):
         score(session)
         push_to_user(session.student.user_id, 'interview_updated', session_json(session, with_questions=False))
         return session.overall_score
+
+
+@shared_task
+def purge_revoked_tokens():
+    """Daily: forget revoked token ids once those tokens would have expired anyway."""
+    from app.models import RevokedToken
+    from app.models.college import utcnow
+    removed = RevokedToken.query.filter(RevokedToken.expires_at < utcnow()).delete()
+    db.session.commit()
+    return removed

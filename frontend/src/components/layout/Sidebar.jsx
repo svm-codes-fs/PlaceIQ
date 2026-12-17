@@ -42,10 +42,12 @@ const NAV_SECTIONS = {
         { name: "Policies", path: "/admin/policies", icon: ShieldCheck },
       ]
     },
-    { title: "Analytics", items: [{ name: "Reports", path: "/admin/reports", icon: BarChart3 }] }
+    { title: "Analytics", items: [{ name: "Reports", path: "/admin/reports", icon: BarChart3 }] },
+    { title: "Account", items: [{ name: "Account", path: "/admin/account", icon: User }] }
   ],
   super_admin: [
-    { title: "Platform", items: [{ name: "Colleges", path: "/super", icon: Building2 }] }
+    { title: "Platform", items: [{ name: "Colleges", path: "/super", icon: Building2 }] },
+    { title: "Account", items: [{ name: "Account", path: "/super/account", icon: User }] }
   ]
 };
 

@@ -97,7 +97,15 @@ export function AdminStudents() {
                     <td><span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-700">{student.branch}</span></td>
                     <td className="num text-right font-medium">{student.cgpa.toFixed(2)}</td>
                     <td className={`num text-right ${student.backlogs > 0 ? "font-medium text-danger" : "text-muted"}`}>{student.backlogs}</td>
-                    <td><StatusBadge status={student.placement_status} /></td>
+                    <td>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={student.placement_status} />
+                        {!student.academic_verified && (
+                          <button type="button" onClick={() => setViewing(student)} title="CGPA and backlogs entered by the student; check and verify"
+                            className="rounded bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning hover:underline">Unverified</button>
+                        )}
+                      </div>
+                    </td>
                     <td>
                       <div className="flex justify-end gap-1">
                         <IconButton onClick={() => setViewing(student)} aria-label={`View ${student.name}'s profile and resume`} title="Profile and resume">
@@ -126,7 +134,8 @@ export function AdminStudents() {
         onImported={(job) => { setNotice({ type: "success", text: `Imported ${job.created_count} students from ${job.filename}.` }); load(); }}
       />
 
-      <StudentProfileModal student={viewing} onClose={() => setViewing(null)} />
+      <StudentProfileModal student={viewing} onClose={() => setViewing(null)}
+        onChanged={(text) => { setNotice({ type: "success", text }); load(); }} />
 
       <StudentForm
         student={editing}
