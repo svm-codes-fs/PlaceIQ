@@ -49,7 +49,7 @@ export function StudentInterviews() {
         description="Practise with questions written for a specific drive and your own profile, then get scored feedback on every answer."
       />
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-2" title="Start a session">
           <form onSubmit={start} className="space-y-4">
             {error && <Alert items={error.items}>{error.text}</Alert>}

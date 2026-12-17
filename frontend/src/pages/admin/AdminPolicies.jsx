@@ -22,7 +22,7 @@ export function AdminPolicies() {
       {!policies ? (
         <LoadingRows rows={4} className="p-0" />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {policies.map((p) => (
             <PolicyCard
               key={p.rule_type}

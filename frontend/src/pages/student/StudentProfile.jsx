@@ -53,7 +53,7 @@ export function StudentProfile() {
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <Card className="md:col-span-1" title="Academic record" description="Maintained by your placement cell">
           <div className="mb-5 flex items-center gap-3">
             <Avatar name={profile.name} className="h-11 w-11 text-sm" />
@@ -90,7 +90,7 @@ export function StudentProfile() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ChangePasswordCard />
         <div className="space-y-6">
           <YourDataCard />

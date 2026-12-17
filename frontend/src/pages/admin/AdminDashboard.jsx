@@ -108,7 +108,7 @@ export function AdminDashboard({ user }) {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-white" />)}
         </div>
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="h-80 animate-pulse rounded-xl bg-white lg:col-span-8" />
           <div className="h-80 animate-pulse rounded-xl bg-white lg:col-span-4" />
         </div>
@@ -146,7 +146,7 @@ export function AdminDashboard({ user }) {
           chip={`${stats.placed_students.toLocaleString()} of ${stats.total_students.toLocaleString()} placed`} />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <Card title="Applicants by drive" description="Drives with the most applicants" className="lg:col-span-8"
           actions={<Legend items={[
             { label: "Upcoming", color: DRIVE_COLORS.Upcoming },
@@ -161,7 +161,7 @@ export function AdminDashboard({ user }) {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <Card title="Recent applications" className="lg:col-span-8" flush
           actions={<Link to="/admin/applications" className="text-sm font-medium text-brand hover:text-brand-hover">View all</Link>}>
           {recent_applications.length === 0 ? (

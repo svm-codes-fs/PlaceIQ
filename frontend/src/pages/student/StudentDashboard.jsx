@@ -20,7 +20,7 @@ export function StudentDashboard() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-white" />)}
         </div>
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="h-64 animate-pulse rounded-xl bg-white lg:col-span-2" />
           <div className="h-64 animate-pulse rounded-xl bg-white" />
         </div>
