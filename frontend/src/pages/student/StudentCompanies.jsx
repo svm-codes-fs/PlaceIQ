@@ -92,10 +92,10 @@ export function StudentCompanies() {
       )}
 
       <Card flush>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <Tabs value={filter} onChange={setFilter} options={FILTERS} />
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
-            <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company or role" label="Search companies" className="min-w-[12rem] flex-1 sm:max-w-xs" />
+          <div className="flex flex-col gap-2 sm:min-w-0 sm:flex-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company or role" label="Search companies" className="w-full sm:w-auto sm:min-w-[12rem] sm:max-w-xs sm:flex-1" />
             <label className="flex items-center gap-2 text-sm text-muted">
               <span className="shrink-0">Sort</span>
               <Select value={sort} onChange={(e) => setSort(e.target.value)} options={SORTS} aria-label="Sort drives" className="min-w-[10.5rem]" />
