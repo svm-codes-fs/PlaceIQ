@@ -128,7 +128,7 @@ export function Tabs({ value, onChange, options }) {
           aria-selected={value === o.key}
           onClick={() => onChange(o.key)}
           className={cn(
-            "rounded px-3 py-1.5 text-sm font-medium transition-colors",
+            "whitespace-nowrap rounded px-3 py-1.5 text-sm font-medium transition-colors",
             value === o.key ? "bg-slate-100 text-ink" : "text-muted hover:text-ink"
           )}
         >

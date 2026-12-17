@@ -157,7 +157,8 @@ export function StudentCompanies() {
                 <p className="num mt-2 pl-12 text-xs text-muted xl:hidden">
                   ₹{company.package_lpa} LPA · Min CGPA {company.min_cgpa} · Max backlogs {company.max_backlogs}
                 </p>
-                {company.status === "Upcoming" && company.visit_date && !company.application_status && company.is_eligible && (
+                {company.status === "Upcoming" && company.visit_date && !company.application_status && company.is_eligible
+                  && new Date(company.visit_date) >= new Date(new Date().toDateString()) && (
                   <p className="mt-2 pl-12 text-xs font-medium text-brand">Drive {whenInWords(company.visit_date).toLowerCase()}</p>
                 )}
 
