@@ -109,6 +109,18 @@ def test_demo_shortcut_does_not_apply_to_a_real_college(app, make_client):
     assert client.get('/api/student/profile').get_json()['academic_verified'] is False
 
 
+def test_college_list_puts_real_colleges_first_and_marks_demo(app, make_client):
+    from app.extensions import db
+    from app.models import College
+    app.config['PUBLIC_DEMO'] = True
+    with app.app_context():
+        db.session.add(College(name='Zeta Polytechnic', code='ZPC'))
+        db.session.commit()
+    colleges = make_client().get('/api/colleges').get_json()
+    assert colleges[0]['code'] == 'ZPC' and colleges[0]['demo'] is False
+    assert {c['code'] for c in colleges if c['demo']} == {'TIET', 'DIT'}
+
+
 def test_create_superadmin_command(app):
     from app.extensions import db
     from app.models import User

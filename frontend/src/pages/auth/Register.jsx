@@ -70,7 +70,7 @@ export function Register({ onLogin }) {
             <motion.div variants={list} initial="hidden" animate="show" className="grid gap-4 sm:grid-cols-2">
               <motion.div variants={item} className="sm:col-span-2">
                 <FloatingSelect id="reg-college" label="College" icon={Building2} required value={form.college_id} onChange={set("college_id")}
-                  options={[{ value: "", label: "Choose your college" }, ...colleges.map((c) => ({ value: c.id, label: `${c.name} (${c.code})` }))]} />
+                  options={[{ value: "", label: "Choose your college" }, ...colleges.map((c) => ({ value: c.id, label: c.demo ? `${c.name} (demo, for trying PlaceIQ)` : `${c.name} (${c.code})` }))]} />
               </motion.div>
               <motion.div variants={item}>
                 <FloatingInput id="reg-name" label="Full name" icon={UserRound} required value={form.name} onChange={set("name")} autoComplete="name" />

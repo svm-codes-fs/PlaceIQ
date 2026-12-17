@@ -134,9 +134,11 @@ def legal_details():
 
 @api_bp.route('/colleges', methods=['GET'])
 def list_colleges():
-    """Public list used by the registration form."""
-    colleges = College.query.order_by(College.name).all()
-    return jsonify([{'id': c.id, 'name': c.name, 'code': c.code} for c in colleges])
+    """Public list used by the registration form. Real colleges first; demo colleges are marked."""
+    cfg = current_app.config
+    demo_codes = set(cfg['DEMO_COLLEGE_CODES']) if cfg.get('PUBLIC_DEMO') else set()
+    colleges = sorted(College.query.all(), key=lambda c: (c.code in demo_codes, c.name.lower()))
+    return jsonify([{'id': c.id, 'name': c.name, 'code': c.code, 'demo': c.code in demo_codes} for c in colleges])
 
 
 @api_bp.route('/auth/register', methods=['POST'])
