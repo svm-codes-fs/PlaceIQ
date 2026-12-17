@@ -76,6 +76,13 @@ EOF
   chmod 600 .env
 fi
 
+# Some network paths silently drop large packets, which breaks TLS handshakes from containers
+# (newer OpenSSL sends a bigger first message). Capping the TCP segment size avoids it.
+for chain in FORWARD OUTPUT; do
+  iptables -t mangle -C "$chain" -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1360 2>/dev/null \
+    || iptables -t mangle -A "$chain" -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1360
+done
+
 echo "==> Building and starting the stack (first build takes a few minutes)"
 docker compose -f docker-compose.prod.yml up -d --build
 
