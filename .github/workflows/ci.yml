@@ -57,6 +57,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm run lint
       - run: npm run build
 
   # Builds the production images and runs the whole stack (nginx, gunicorn,
@@ -96,3 +97,45 @@ jobs:
           python3 scripts/annotate_logs.py container-logs.txt
       - name: Development stack builds
         run: docker compose build api frontend
+
+  # A clean production install, exactly as deploy_vm.sh <domain> production makes it:
+  # no demo data, no demo sign-in, super admin created on first start. Then a whole
+  # placement season end to end through nginx (scripts/e2e_test.py).
+  clean-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write a production-style environment
+        run: |
+          cat > .env <<'EOF'
+          SECRET_KEY=ci-secret-key-0123456789abcdef0123456789
+          JWT_SECRET_KEY=ci-jwt-secret-0123456789abcdef0123456789
+          POSTGRES_USER=placeiq
+          POSTGRES_PASSWORD=placeiq-ci
+          POSTGRES_DB=placeiq
+          SEED_DEMO=false
+          PUBLIC_DEMO=false
+          SUPERADMIN_PASSWORD=ci-super-admin-pass
+          JWT_COOKIE_SECURE=false
+          EMBEDDING_BACKEND=hash
+          CORS_ORIGINS=http://localhost
+          EOF
+      - name: Build and start the production stack
+        run: docker compose -f docker-compose.prod.yml up -d --build
+      - name: End-to-end test through nginx
+        run: |
+          pip install requests
+          python scripts/e2e_test.py http://localhost ci-super-admin-pass
+      - name: Backup script works against the running stack
+        run: |
+          sudo mkdir -p /opt && sudo ln -sfn "$PWD" /opt/placeiq
+          sudo bash scripts/backup.sh
+          sudo sh -c 'gunzip -c /var/backups/placeiq/db-*.sql.gz | grep -q "CREATE TABLE public.students"'
+          sudo sh -c 'tar -tzf /var/backups/placeiq/uploads-*.tar.gz | grep -q "^uploads/"'
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker compose -f docker-compose.prod.yml ps
+          docker compose -f docker-compose.prod.yml logs --no-color --tail 80 api worker web > container-logs.txt
+          cat container-logs.txt
+          python3 scripts/annotate_logs.py container-logs.txt

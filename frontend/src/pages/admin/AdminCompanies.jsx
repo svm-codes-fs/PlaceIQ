@@ -9,7 +9,6 @@ import { SkillInput } from "@/components/ui/SkillInput";
 import { CompanyCandidates } from "./CompanyCandidates";
 
 const BRANCHES = ["CSE", "ECE", "ME", "CE", "EE", "CHE"];
-const STATUSES = ["Upcoming", "Ongoing", "Completed"];
 
 // What each drive status means for students (shown in the drive form)
 const STATUS_OPTIONS = [
