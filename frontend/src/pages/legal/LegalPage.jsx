@@ -69,12 +69,6 @@ export function PrivacyPolicy() {
   if (!legal) return <LegalShell title="Privacy policy" />;
   return (
     <LegalShell title="Privacy policy" updated={legal.policy_version}>
-      {legal.public_demo && (
-        <p className="rounded-lg border border-amber-200 bg-warning-soft px-4 py-3 text-sm text-warning">
-          This is a public demo. Anyone using the shared demo logins can see what is entered here, so please use made-up details, not your real data.
-        </p>
-      )}
-
       <Section title="Who we are">
         <p>PlaceIQ is a campus placement platform used by your college's placement cell to run recruitment drives.
           It is operated by <Detail value={legal.operator_name} label="Operator name" />, <Detail value={legal.operator_address} label="Address" />.

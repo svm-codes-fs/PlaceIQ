@@ -94,6 +94,37 @@ def test_public_demo_registrations_are_auto_verified(app, make_client):
     assert client.get('/api/student/profile').get_json()['academic_verified'] is True
 
 
+def test_demo_shortcut_does_not_apply_to_a_real_college(app, make_client):
+    from app.extensions import db
+    from app.models import College
+    app.config['PUBLIC_DEMO'] = True
+    with app.app_context():
+        real = College(name='Real Polytechnic', code='RPC')
+        db.session.add(real)
+        db.session.commit()
+        real_id = real.id
+    client = make_client()
+    client.post('/api/auth/register', csrf=False,
+                json={**NEW_STUDENT, 'college_id': real_id, 'accept_terms': True})
+    assert client.get('/api/student/profile').get_json()['academic_verified'] is False
+
+
+def test_create_superadmin_command(app):
+    from app.extensions import db
+    from app.models import User
+    runner = app.test_cli_runner()
+    assert 'already exists' in runner.invoke(args=['create-superadmin']).output
+    with app.app_context():
+        User.query.filter_by(role='super_admin').delete()
+        db.session.commit()
+    app.config['SUPERADMIN_PASSWORD'] = 'short'
+    assert 'set SUPERADMIN_PASSWORD' in runner.invoke(args=['create-superadmin']).output
+    app.config['SUPERADMIN_PASSWORD'] = 'a-long-enough-secret'
+    assert 'Created super admin' in runner.invoke(args=['create-superadmin']).output
+    with app.app_context():
+        assert User.query.filter_by(role='super_admin').count() == 1
+
+
 def test_admin_can_reset_a_student_password(app, tiet_admin):
     sid = find(tiet_admin.get('/api/admin/students?q=Kabir').get_json()['items'], name='Kabir Singh')['id']
     assert tiet_admin.post(f'/api/admin/students/{sid}/password', json={'password': 'short'}).status_code == 400

@@ -150,8 +150,10 @@ def register():
 
     with college_context(college.id):
         # Self-reported CGPA/backlogs need the placement cell's check before the student can apply.
-        # The public demo skips that so visitors can try applying straight away.
-        student = create_student(college.id, data, self_registered=True,
-                                 verified=bool(current_app.config.get('PUBLIC_DEMO')))
+        # The demo colleges skip that on the public demo so visitors can try applying straight away;
+        # a real college on the same server always verifies its own students.
+        cfg = current_app.config
+        is_demo_college = bool(cfg.get('PUBLIC_DEMO')) and college.code in cfg['DEMO_COLLEGE_CODES']
+        student = create_student(college.id, data, self_registered=True, verified=is_demo_college)
     response = jsonify({'message': 'Registration successful.', 'user': user_json(student.user)})
     return set_auth_cookies(response, student.user), 201

@@ -3,6 +3,8 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/svm-codes-fs/PlaceIQ/main/scripts/deploy_vm.sh | sudo bash
 #   curl -fsSL .../deploy_vm.sh | sudo bash -s -- placeiq.example.com     # with your own domain
+#   curl -fsSL .../deploy_vm.sh | sudo bash -s -- placeiq.example.com production
+#       a clean install for a college: no demo colleges, no demo sign-in buttons
 #
 # Installs Docker and Caddy, clones the repo to /opt/placeiq, generates secrets
 # in /opt/placeiq/.env (kept on re-runs), starts docker-compose.prod.yml and
@@ -11,6 +13,7 @@
 set -euo pipefail
 
 DOMAIN="${1:-}"
+MODE="${2:-demo}"   # demo (sample colleges + demo sign-in) or production (clean install)
 REPO="https://github.com/svm-codes-fs/PlaceIQ.git"
 DIR=/opt/placeiq
 
@@ -54,6 +57,7 @@ cd "$DIR"
 if [ ! -f .env ]; then
   echo "==> Generating secrets in $DIR/.env"
   DEMO_PASSWORD="$(openssl rand -base64 12 | tr -d '/+=')"
+  if [ "$MODE" = production ]; then SEED_DEMO=false; PUBLIC_DEMO=false; else SEED_DEMO=true; PUBLIC_DEMO=true; fi
   cat > .env <<EOF
 SECRET_KEY=$(openssl rand -hex 32)
 JWT_SECRET_KEY=$(openssl rand -hex 32)
@@ -65,16 +69,31 @@ FRONTEND_URL=https://$DOMAIN
 # nginx listens only on localhost; Caddy terminates HTTPS in front of it
 WEB_BIND=127.0.0.1
 WEB_PORT=8080
-# Demo colleges and accounts (all use SEED_PASSWORD). Set to false for a clean install.
-SEED_DEMO=true
+# Demo colleges and accounts (all use SEED_PASSWORD). false for a clean install.
+SEED_DEMO=$SEED_DEMO
 SEED_PASSWORD=$DEMO_PASSWORD
-# Show the student and college-admin demo logins on the sign-in page (public demo)
-PUBLIC_DEMO=true
+# Show the student and college-admin demo sign-in buttons (only the demo colleges)
+PUBLIC_DEMO=$PUBLIC_DEMO
+# The super admin is created from this on first start. Keep it private.
+SUPERADMIN_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=')
+# Shown on the Privacy and Terms pages (required under the DPDP Act). Fill these in, then re-run this script.
+OPERATOR_NAME=
+OPERATOR_ADDRESS=
+GRIEVANCE_OFFICER_NAME=
+GRIEVANCE_OFFICER_DESIGNATION=
+GRIEVANCE_OFFICER_EMAIL=
+GRIEVANCE_OFFICER_PHONE=
 # Optional: Claude for resume parsing and interview scoring
 # ANTHROPIC_API_KEY=
 EOF
   chmod 600 .env
 fi
+
+# Older installs: add any settings this version expects, left empty for you to fill in
+for key in OPERATOR_NAME OPERATOR_ADDRESS GRIEVANCE_OFFICER_NAME GRIEVANCE_OFFICER_DESIGNATION \
+           GRIEVANCE_OFFICER_EMAIL GRIEVANCE_OFFICER_PHONE; do
+  grep -q "^$key=" .env || echo "$key=" >> .env
+done
 
 # Some network paths silently drop large packets, which breaks TLS handshakes from containers
 # (newer OpenSSL sends a bigger first message). Capping the TCP segment size avoids it.
@@ -85,6 +104,13 @@ done
 
 echo "==> Building and starting the stack (first build takes a few minutes)"
 docker compose -f docker-compose.prod.yml up -d --build
+
+echo "==> Scheduling nightly backups (/var/backups/placeiq, last 14 days)"
+install -m 700 "$DIR/scripts/backup.sh" /usr/local/bin/placeiq-backup
+cat > /etc/cron.d/placeiq-backup <<'EOF'
+15 2 * * * root /usr/local/bin/placeiq-backup >> /var/log/placeiq-backup.log 2>&1
+EOF
+chmod 644 /etc/cron.d/placeiq-backup
 
 echo "==> Configuring HTTPS for $DOMAIN"
 cat > /etc/caddy/Caddyfile <<EOF
@@ -107,5 +133,11 @@ done
 
 echo
 echo "PlaceIQ is running:  https://$DOMAIN"
-echo "Demo password (all demo accounts, e.g. tiet_admin, aarav_tiet, superadmin):  $(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
+if grep -q '^PUBLIC_DEMO=true' .env; then
+  echo "Demo password (demo accounts such as tiet_admin, aarav_tiet):  $(grep '^SEED_PASSWORD=' .env | cut -d= -f2)"
+fi
+echo "Super admin: sign in as 'superadmin'; the password is SUPERADMIN_PASSWORD in $DIR/.env (sudo cat it on the server)."
+if ! grep -q '^OPERATOR_NAME=.\+' .env || ! grep -q '^GRIEVANCE_OFFICER_EMAIL=.\+' .env; then
+  echo "Reminder: OPERATOR_* and GRIEVANCE_OFFICER_* in $DIR/.env are empty, so the Privacy and Terms pages show placeholders."
+fi
 echo "Settings: $DIR/.env   Logs: cd $DIR && docker compose -f docker-compose.prod.yml logs -f"

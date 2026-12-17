@@ -159,7 +159,7 @@ export function AuthShell({ children, wide = false }) {
             </motion.p>
             <ProductPreview />
           </div>
-          <p className="text-xs text-muted">PlaceIQ · Built for college placement cells · Preview shows sample data</p>
+          <p className="text-xs text-muted">PlaceIQ · Built for college placement cells</p>
         </aside>
         <main className={`flex flex-1 flex-col px-5 py-10 sm:px-10 ${wide ? "" : "justify-center"}`}>
           <div className="mb-10 lg:hidden"><Brand /></div>
@@ -189,17 +189,17 @@ function Floating({ delay = 0, className, children }) {
   );
 }
 
-// Stacked fragments of the real interface (illustrative sample data)
+// Stacked fragments of the real interface (illustration only: no real company or date)
 function ProductPreview() {
   const R = 22, C = 2 * Math.PI * R;
   return (
     <div className="relative mt-12 h-[300px] max-w-[520px]" aria-hidden="true">
       <Floating delay={0.15} className="absolute left-0 top-0 w-[360px] rounded-xl border border-line bg-white p-4 shadow-pop">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-sm font-semibold text-brand">M</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-sm font-semibold text-brand">SE</span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-ink">Microsoft</p>
-            <p className="text-xs text-muted">Software Engineer · ₹44 LPA</p>
+            <p className="text-sm font-semibold text-ink">Software Engineer</p>
+            <p className="text-xs text-muted">Your match for this drive</p>
           </div>
           <div className="text-right">
             <p className="num text-sm font-semibold text-ink">76%</p>
@@ -227,7 +227,7 @@ function ProductPreview() {
         </svg>
         <div>
           <p className="num text-xl font-semibold text-ink">62%</p>
-          <p className="text-xs text-muted">placed this season</p>
+          <p className="text-xs text-muted">profile ready</p>
         </div>
       </Floating>
 
@@ -237,8 +237,8 @@ function ProductPreview() {
           <Bell className="h-4 w-4" />
         </motion.span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink">Amazon drive opens 29 Dec</p>
-          <p className="text-xs text-muted">SDE-1 · CGPA 7.5 and above · CSE, ECE</p>
+          <p className="text-sm font-semibold text-ink">New drive is open</p>
+          <p className="text-xs text-muted">Eligibility is checked for you: CGPA, backlogs, branch</p>
           <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-green-50 px-2 py-0.5 text-2xs font-medium text-green-700">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-70" />

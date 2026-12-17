@@ -49,10 +49,11 @@ services:
 
   api:
     <<: *backend
-    # Migrate, optionally load the demo colleges (SEED_DEMO=true), then serve
+    # Migrate, optionally load the demo colleges (SEED_DEMO=true), make sure a super admin exists, then serve
     command: >
       sh -c "flask --app run:app db upgrade
       && if [ \"$${SEED_DEMO:-false}\" = true ]; then flask --app run:app seed; fi
+      && flask --app run:app create-superadmin
       && exec gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 64 run:app"
 
   worker:

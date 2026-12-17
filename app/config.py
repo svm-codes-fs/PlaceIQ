@@ -50,6 +50,7 @@ class Config:
     # Accounts created by `flask seed`
     SUPERADMIN_USERNAME = os.environ.get('SUPERADMIN_USERNAME', 'superadmin')
     SUPERADMIN_EMAIL = os.environ.get('SUPERADMIN_EMAIL', 'superadmin@placeiq.dev')
+    SUPERADMIN_PASSWORD = os.environ.get('SUPERADMIN_PASSWORD', '')
     SEED_PASSWORD = os.environ.get('SEED_PASSWORD', 'password123')
     BENCH_PASSWORD = os.environ.get('BENCH_PASSWORD', 'benchpass123')
     # Public demo: show the shared demo logins on the sign-in page.
@@ -59,6 +60,9 @@ class Config:
         {'role': 'Student', 'username': 'aarav_tiet'},
         {'role': 'College admin', 'username': 'tiet_admin'},
     ]
+    # The seeded demo colleges. Demo shortcuts (like auto-verifying sign-ups) apply only to these,
+    # so a real college on the same server keeps its own checks.
+    DEMO_COLLEGE_CODES = ('TIET', 'DIT')
 
     # Celery / Redis
     REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')

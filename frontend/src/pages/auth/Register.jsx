@@ -28,12 +28,10 @@ export function Register({ onLogin }) {
   const [failures, setFailures] = useState(0);
   const [state, setState] = useState("idle"); // idle | loading | success
   const [accepted, setAccepted] = useState(false);
-  const [demo, setDemo] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     api.get("/colleges").then(setColleges).catch(() => setColleges([]));
-    api.get("/auth/demo").then((d) => setDemo(!!d.enabled)).catch(() => {});
   }, []);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -108,12 +106,6 @@ export function Register({ onLogin }) {
                 <FloatingInput id="reg-backlogs" label="Backlogs" type="number" min="0" required value={form.backlogs} onChange={set("backlogs")} />
               </motion.div>
             </motion.div>
-
-            {demo && (
-              <p className="mt-6 rounded-lg border border-amber-200 bg-warning-soft px-4 py-3 text-sm text-warning">
-                This is a public demo: anyone with the demo logins can see what you enter. Please use made-up details, not your real data.
-              </p>
-            )}
 
             {/* Consent must be a clear action: unticked by default, and the server checks it too */}
             <label className="mt-6 flex cursor-pointer items-start gap-3 text-sm text-muted">

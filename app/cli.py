@@ -63,8 +63,8 @@ def seed_database():
     if User.query.filter_by(role='super_admin').first():
         return False
 
-    db.session.add(User(username=cfg['SUPERADMIN_USERNAME'], email=cfg['SUPERADMIN_EMAIL'],
-                        role='super_admin', password_hash=password_hash))
+    db.session.add(User(username=cfg['SUPERADMIN_USERNAME'], email=cfg['SUPERADMIN_EMAIL'], role='super_admin',
+                        password_hash=generate_password_hash(cfg['SUPERADMIN_PASSWORD'] or cfg['SEED_PASSWORD'])))
 
     for spec in DEMO_COLLEGES:
         college = College(name=spec['name'], code=spec['code'])
@@ -171,6 +171,22 @@ def _seed_history(application, final_status):
 def register_cli(app):
     from app import bulk_seed
     bulk_seed.register(app)
+
+    @app.cli.command('create-superadmin')
+    def create_superadmin():
+        """Create the super admin from SUPERADMIN_PASSWORD if none exists yet (safe to run on every start)."""
+        cfg = current_app.config
+        if User.query.filter_by(role='super_admin').first():
+            click.echo('Super admin already exists.')
+            return
+        password = cfg.get('SUPERADMIN_PASSWORD') or ''
+        if len(password) < 12:
+            click.echo('No super admin yet: set SUPERADMIN_PASSWORD (12+ characters) in .env to create one.')
+            return
+        db.session.add(User(username=cfg['SUPERADMIN_USERNAME'], email=cfg['SUPERADMIN_EMAIL'],
+                            role='super_admin', password_hash=generate_password_hash(password)))
+        db.session.commit()
+        click.echo(f"Created super admin '{cfg['SUPERADMIN_USERNAME']}'.")
 
     @app.cli.command('seed')
     def seed():
