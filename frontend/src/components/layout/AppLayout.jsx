@@ -42,7 +42,7 @@ export function AppLayout({ user, onLogout }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Navbar user={user} onMenu={() => setDrawerOpen(true)} />
-          <main className="flex-1 lg:overflow-y-auto">
+          <main className="relative flex-1 lg:overflow-y-auto">
             <Outlet />
           </main>
         </div>
